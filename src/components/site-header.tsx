@@ -125,8 +125,16 @@ export default function SiteHeader() {
 
   const { count: wishlistCount } = useWishlist();
   const cart = useCart();
-  const { ready, isLoggedIn, user, logout } = useAuth();
+  const { ready, isLoggedIn, ssoEnabled, user, logout } = useAuth();
   const cartCount = cart.ready ? cart.count : 0;
+
+  const openLogin = () => {
+    if (ssoEnabled) {
+      window.location.href = "/api/auth/login";
+      return;
+    }
+    setAuthModalOpen(true);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -242,7 +250,7 @@ export default function SiteHeader() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setAuthModalOpen(true)}
+                  onClick={openLogin}
                   className={`inline-flex h-9 items-center rounded-full px-4 text-[13px] font-medium transition-all sm:h-10 sm:px-5 ${pillBase}`}
                 >
                   Account
@@ -372,7 +380,7 @@ export default function SiteHeader() {
                     type="button"
                     onClick={() => {
                       setDrawerOpen(false);
-                      setAuthModalOpen(true);
+                      openLogin();
                     }}
                     className="btn-sheen flex-1 rounded-full bg-maroon py-3 text-xs font-semibold tracking-wide text-cream hover:bg-maroon-deep"
                   >

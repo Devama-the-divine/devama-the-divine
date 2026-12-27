@@ -118,24 +118,19 @@ export default function AuthModal({
           </div>
 
           {/* Single Sign-On via Shopify Customer Account API (email OTP + Checkout SSO) */}
-          {ssoEnabled && (
-            <div className="mb-5">
+          {ssoEnabled ? (
+            <div className="space-y-3">
               <a
                 href="/api/auth/login"
-                className="btn-sheen flex w-full items-center justify-center gap-2 rounded-xl bg-coal py-3 text-sm font-semibold text-cream shadow-sm transition-all hover:bg-maroon"
+                className="btn-sheen flex w-full items-center justify-center gap-2 rounded-xl bg-maroon py-3.5 text-sm font-semibold text-cream shadow-sm transition-all hover:bg-maroon-deep"
               >
                 Continue with Shopify (Email OTP) →
               </a>
-              <div className="relative my-4 flex items-center">
-                <div className="h-px flex-1 bg-line" />
-                <span className="px-3 text-[11px] text-clay/70">or use password</span>
-                <div className="h-px flex-1 bg-line" />
-              </div>
             </div>
-          )}
-
-          {/* Segmented Tabs */}
-          <div className="mb-5 grid grid-cols-2 rounded-xl bg-sand p-1">
+          ) : (
+            <>
+              {/* Segmented Tabs */}
+              <div className="mb-5 grid grid-cols-2 rounded-xl bg-sand p-1">
             <button
               type="button"
               onClick={() => {
@@ -247,6 +242,8 @@ export default function AuthModal({
                 : "Create account"}
             </button>
           </form>
+            </>
+          )}
 
           <p className="mt-5 text-center text-[11px] leading-relaxed text-clay/75">
             By continuing, you agree to Devama&apos;s{" "}

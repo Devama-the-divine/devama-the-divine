@@ -81,7 +81,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [checkoutUrl, setCheckoutUrl] = useState("/checkout");
   const [error, setError] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, ssoEnabled } = useAuth();
 
   useEffect(() => {
     let cancelled = false;
@@ -133,6 +133,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const add = useCallback(
     (item: AddPayload, quantity = 1) => {
       if (!isLoggedIn) {
+        if (ssoEnabled) {
+          window.location.href = "/api/auth/login";
+          return;
+        }
         setAuthModalOpen(true);
         return;
       }
@@ -166,7 +170,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ];
       });
     },
-    [isLoggedIn, mode, post]
+    [isLoggedIn, ssoEnabled, mode, post]
   );
 
   const updateQty = useCallback(
