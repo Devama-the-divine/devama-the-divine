@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Reveal from "@/components/reveal";
-import ProductGallery from "@/components/pdp/product-gallery";
-import ProductActions from "@/components/pdp/product-actions";
+import ProductHero from "@/components/pdp/product-hero";
 import DeliveryCheck from "@/components/pdp/delivery-check";
 import SpecTabs from "@/components/pdp/spec-tabs";
 import ProductCard from "@/components/product-card";
@@ -119,55 +118,10 @@ export default async function ProductPage({
           </nav>
 
           {/* Product */}
-          <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
-            <Reveal>
-              <ProductGallery product={product} />
-              <p className="mt-4 text-[11px] leading-relaxed text-clay/80">
-                Natural materials can vary in tone and grain. Refer to the
-                current product listing for the piece&apos;s specific details.
-              </p>
-            </Reveal>
+          <ProductHero product={product} />
 
-            <Reveal delay={120}>
-              <div>
-                <p className="eyebrow text-terracotta">
-                  {product.category} collection
-                </p>
-                <h1 className="mt-2 font-serif text-4xl font-medium leading-tight text-ink sm:text-5xl">
-                  {product.title}
-                </h1>
-                <p className="mt-4 flex items-baseline gap-3">
-                  <span className="font-serif text-3xl font-semibold text-ink sm:text-4xl">
-                    {inr(product.price)}
-                  </span>
-                  {product.compareAt && (
-                    <span className="text-sm text-clay line-through">
-                      {inr(product.compareAt)}
-                    </span>
-                  )}
-                </p>
-                <p className="mt-5 max-w-lg text-sm font-light leading-relaxed text-clay">
-                  {product.description}
-                </p>
-                <a
-                  href="#details"
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-maroon underline-offset-2 hover:underline"
-                >
-                  Product information &amp; authenticity
-                  <span aria-hidden>↓</span>
-                </a>
-
-                <ProductActions product={product} />
-                <DeliveryCheck />
-
-                {/* Gift notice */}
-                <div className="mt-6 flex items-start gap-3 rounded-lg bg-gold/10 p-4 text-[12px] leading-relaxed text-clay sm:text-[13px]">
-                  <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" />
-                  Special gift on orders above ₹499. This ₹499 item alone does
-                  not meet the strictly-above condition.
-                </div>
-              </div>
-            </Reveal>
+          <div className="mt-8 max-w-2xl lg:ml-auto">
+            <DeliveryCheck />
           </div>
 
           {/* Honest feedback bar */}
