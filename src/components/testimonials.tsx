@@ -1,388 +1,372 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import type { Review } from "@/lib/types";
 
 interface DisplayReview {
-  id: string;
   name: string;
   rating: number;
   review: string;
 }
 
-// Each letter is its own SVG, and its text lives inside it, so the two never drift apart
-function Letter({
-  place,
-  width = 300,
-  d,
-  children,
-}: {
-  place: string;
-  width?: number;
-  d?: string;
-  children?: React.ReactNode;
-}) {
+const SLOTS = 6; // bubbles on screen: 3 on the left, 3 on the right
+
+const DEFAULT_RUDRAKSHA_IMG =
+  "https://devamathedivine.com/cdn/shop/files/3_1ca42fee-84ed-4fda-891d-9ff2d36fb6c2.png?v=1776102986&width=900";
+
+// Pits spread over a sphere (golden-angle spiral), flatter and smaller near the edge
+const PITS = Array.from({ length: 170 }, (_, i) => {
+  const d = Math.sqrt((i + 0.5) / 170);
+  const a = i * 2.39996;
+  const squash = Math.sqrt(1 - d * d * 0.85);
+  return {
+    x: 200 + Math.cos(a) * d * 172,
+    y: 200 + Math.sin(a) * d * 172,
+    turn: (a * 180) / Math.PI,
+    squash,
+    bend: ((i * 37) % 15) - 7,
+    spin: (i * 73) % 180,
+  };
+});
+
+// Stand-in artwork with unique IDs per instance, shown if product photo fails
+function DrawnBead() {
+  const uid = useId().replace(/:/g, "");
+  const baseId = `rd-base-${uid}`;
+  const shadeId = `rd-shade-${uid}`;
+  const roughId = `rd-rough-${uid}`;
+
   return (
     <svg
-      className={`rv-letter rv-${place}`}
-      viewBox={`0 0 ${width} 400`}
-      aria-hidden="true"
+      className="rd-mala"
+      viewBox="0 0 400 400"
+      role="img"
+      aria-label="Rudraksha bead"
     >
-      {d && <path d={d} className="rv-stroke" />}
-      {children}
+      <defs>
+        <radialGradient id={baseId} cx="35%" cy="28%" r="75%">
+          <stop offset="0" stopColor="#d5854d" />
+          <stop offset="0.55" stopColor="#9a4a24" />
+          <stop offset="1" stopColor="#3f1a0a" />
+        </radialGradient>
+        <radialGradient id={shadeId} cx="35%" cy="28%" r="78%">
+          <stop offset="0.4" stopColor="#1c0903" stopOpacity="0" />
+          <stop offset="1" stopColor="#1c0903" stopOpacity="0.7" />
+        </radialGradient>
+        <filter id={roughId} x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.05"
+            numOctaves="3"
+            seed="4"
+            result="n"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="n"
+            scale="16"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+      <g filter={`url(#${roughId})`}>
+        <circle cx="200" cy="200" r="182" fill={`url(#${baseId})`} />
+        {PITS.map((p, i) => (
+          <g
+            key={i}
+            transform={`translate(${p.x} ${p.y}) rotate(${p.turn}) scale(${p.squash} 1) rotate(${p.spin})`}
+            fill="none"
+            strokeLinecap="round"
+          >
+            <path
+              d={`M-7 0Q0 ${p.bend} 7 0`}
+              stroke="#e39a62"
+              strokeOpacity="0.75"
+              strokeWidth="15"
+              transform="translate(2 2.5)"
+            />
+            <path
+              d={`M-7 0Q0 ${p.bend} 7 0`}
+              stroke="#3a1507"
+              strokeWidth="10"
+            />
+          </g>
+        ))}
+        {/* mukhi lines */}
+        <g fill="none" stroke="#240d04" strokeWidth="6" strokeLinecap="round">
+          <path d="M128 100C95 160 105 275 165 372" />
+          <path d="M128 100C200 140 232 255 225 380" />
+          <path d="M128 100C220 70 325 125 372 230" />
+          <path d="M128 100C100 135 60 155 24 165" />
+        </g>
+        <circle cx="128" cy="100" r="14" fill="#240d04" />
+        <circle cx="200" cy="200" r="182" fill={`url(#${shadeId})`} />
+      </g>
     </svg>
   );
 }
 
-// textLength keeps the word inside the stroke even if the web font fails to load
-function OnStroke({
-  x,
-  y,
-  angle,
-  length,
-  size = 44,
-  children,
-}: {
-  x: number;
-  y: number;
-  angle: number;
-  length: number;
-  size?: number;
-  children: React.ReactNode;
-}) {
+function Product({ src }: { src?: string }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) return <DrawnBead />;
   return (
-    <text
-      transform={`translate(${x} ${y}) rotate(${angle})`}
-      y={size * 0.35}
-      fontSize={size}
-      textLength={length}
-      lengthAdjust="spacingAndGlyphs"
-      textAnchor="middle"
-      className="rv-on"
-    >
-      {children}
-    </text>
+    <img
+      className="rd-mala"
+      src={src}
+      alt="Certified 5 Mukhi Rudraksha bead"
+      onError={() => setFailed(true)}
+    />
   );
 }
 
-// Quote marks as shapes: flip = true draws the opening pair
-function Quote({ x, y, flip }: { x: number; y: number; flip?: boolean }) {
-  return (
-    <g
-      className="rv-quote"
-      transform={`translate(${x} ${y}) rotate(${flip ? 180 : 0}) translate(-25 -18)`}
-    >
-      {[0, 28].map((dx) => (
-        <path
-          key={dx}
-          transform={`translate(${dx} 0)`}
-          d="M10 0a11 11 0 0 1 11 11c0 12-7 21-18 25l-3-5c7-3 10-7 11-11A11 11 0 0 1 10 0z"
-        />
-      ))}
-    </g>
-  );
-}
-
-// Small fillers for the gaps: [shape, top %, left %, size px, rotation]
-const DECOR: [string, number, number, number, number][] = [
-  ["★", 7, 27, 64, -15],
-  ["●", 22, 32, 22, 0],
-  ["★", 16, 69, 40, 20],
-  ["●", 5, 66, 30, 0],
-  ["★", 80, 29, 46, 12],
-  ["●", 92, 36, 20, 0],
-  ["★", 84, 67, 68, -18],
-  ["●", 75, 71, 26, 0],
-];
-
-const E_SHAPE =
-  "M55 205H250C250 115 205 70 150 70C90 70 55 130 55 205C55 285 100 335 165 335C200 335 232 322 255 300";
-
-function Card({ name, rating = 5, review }: DisplayReview) {
+function Bubble({ name, rating = 5, review }: DisplayReview) {
   const stars = Math.max(0, Math.min(5, Math.round(rating)));
   const initial = (name || "D").trim().charAt(0).toUpperCase();
 
   return (
-    <li className="rv-card">
-      <div className="rv-person">
-        <div className="rv-avatar" aria-hidden="true">
-          {initial}
-        </div>
-        <div>
-          <div className="rv-name">{name}</div>
-          <div
-            className="rv-stars"
-            role="img"
-            aria-label={`${stars} out of 5 stars`}
-          >
-            {"★".repeat(stars)}
-            <span className="rv-empty">{"★".repeat(5 - stars)}</span>
-          </div>
-        </div>
+    <figure className="rd-bubble">
+      <div className="rd-avatar" aria-hidden="true">
+        {initial}
       </div>
-      <blockquote className="rv-text">{review}</blockquote>
-    </li>
-  );
-}
-
-// SSR-safe: 3 cards on desktop, 2 on tablet, 1 on phone
-function usePerView() {
-  const [per, setPer] = useState(3);
-  useEffect(() => {
-    const get = () =>
-      window.innerWidth < 700 ? 1 : window.innerWidth < 1000 ? 2 : 3;
-    const onResize = () => setPer(get());
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return per;
-}
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return reduced;
-}
-
-function Carousel({
-  reviews,
-  interval,
-}: {
-  reviews: DisplayReview[];
-  interval: number;
-}) {
-  const per = usePerView();
-  const reducedMotion = useReducedMotion();
-  const [start, setStart] = useState(0);
-  const [hover, setHover] = useState(false);
-
-  const n = reviews.length;
-  const canSlide = n > per;
-  const first = canSlide ? start % n : 0;
-  const visible = Array.from(
-    { length: Math.min(per, n) },
-    (_, i) => reviews[(first + i) % n]
-  );
-
-  useEffect(() => {
-    if (!canSlide || reducedMotion || hover) return;
-    const id = setTimeout(() => setStart((s) => (s + 1) % n), interval);
-    return () => clearTimeout(id);
-  }, [start, canSlide, reducedMotion, hover, interval, n]);
-
-  return (
-    <div
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocusCapture={() => setHover(true)}
-      onBlurCapture={() => setHover(false)}
-    >
-      <ul key={first} className="rv-grid">
-        {visible.map((r) => (
-          <Card key={r.id} {...r} />
-        ))}
-      </ul>
-    </div>
+      <div className="rd-body">
+        <div
+          className="rd-stars"
+          role="img"
+          aria-label={`${stars} out of 5 stars`}
+        >
+          {"★".repeat(stars)}
+          <span className="rd-empty">{"★".repeat(5 - stars)}</span>
+        </div>
+        <blockquote>{review}</blockquote>
+        <figcaption>{name}</figcaption>
+      </div>
+    </figure>
   );
 }
 
 export default function Testimonials({
   reviews,
-  brand = "devama",
-  title = "What our devotees say",
-  accent = "#b4552d",
-  cream = "#f8f6f1",
-  interval = 4000,
+  brand = "Devama The Divine",
+  productImage = DEFAULT_RUDRAKSHA_IMG,
+  interval = 3200,
 }: {
   reviews: Review[];
   brand?: string;
-  title?: string;
-  accent?: string;
-  cream?: string;
+  productImage?: string;
   interval?: number;
 }) {
-  if (!reviews.length) return null;
+  const [step, setStep] = useState(0);
+  const [hover, setHover] = useState(false);
 
-  const mapped: DisplayReview[] = reviews.map((r, i) => ({
-    id: `${r.title}-${i}`,
+  const items: DisplayReview[] = reviews.map((r) => ({
     name: r.title,
     rating: 5,
     review: r.quote,
   }));
 
-  return (
-    <section
-      className="rv"
-      style={
-        { "--accent": accent, "--cream": cream } as React.CSSProperties
-      }
+  const n = items.length;
+
+  useEffect(() => {
+    if (n <= SLOTS || hover) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setTimeout(() => setStep((s) => s + 1), interval);
+    return () => clearTimeout(id);
+  }, [step, hover, n, interval]);
+
+  if (n === 0) return null;
+
+  // Fill all 6 slots cleanly even when fewer than 6 reviews exist
+  const pool =
+    n >= SLOTS ? items : [...items, ...items, ...items].slice(0, Math.max(n, SLOTS));
+  const poolLen = pool.length;
+
+  // Each step swaps just one bubble, in turn
+  const column = (slots: number[]) => (
+    <div
+      className="rd-column"
+      aria-live="off"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocusCapture={() => setHover(true)}
+      onBlurCapture={() => setHover(false)}
     >
+      {slots.map((slot) => {
+        if (slot >= poolLen) return null;
+        const index =
+          (slot + SLOTS * Math.floor((step + SLOTS - 1 - slot) / SLOTS)) %
+          poolLen;
+        return <Bubble key={`${slot}-${index}`} {...pool[index]} />;
+      })}
+    </div>
+  );
+
+  return (
+    <section className="rd">
       <style>{css}</style>
-
-      <Letter place="r" d="M90 400V60M90 190C105 95 180 55 275 85">
-        <Quote x={90} y={245} flip />
-      </Letter>
-
-      <Letter place="e1" d={E_SHAPE} />
-
-      <Letter place="v" d="M60 30L150 340L240 30">
-        <OnStroke x={102} y={176} angle={73.8} length={230} size={48}>
-          #review
-        </OnStroke>
-      </Letter>
-
-      <Letter place="i" d="M150 400V130">
-        <circle cx="150" cy="55" r="52" className="rv-dot" />
-        <OnStroke x={150} y={300} angle={-90} length={185} size={36}>
-          #testimonial
-        </OnStroke>
-      </Letter>
-
-      <Letter place="e2" d={E_SHAPE} />
-
-      <Letter place="w" width={380} d="M40 40L110 350L190 100L270 350L340 40">
-        <Quote x={79} y={218} />
-        <OnStroke x={289} y={265} angle={-77} length={160} size={34}>
-          #{brand.toLowerCase().replace(/\s+/g, "")}
-        </OnStroke>
-      </Letter>
-
-      {DECOR.map(([shape, top, left, size, rot], i) => (
-        <span
-          key={i}
-          className="rv-decor"
-          aria-hidden="true"
-          style={{
-            top: `${top}%`,
-            left: `${left}%`,
-            fontSize: size,
-            transform: `rotate(${rot}deg)`,
-          }}
-        >
-          {shape}
-        </span>
-      ))}
-
-      <div className="rv-content">
-        <h2 className="rv-title">{title}</h2>
-        <Carousel reviews={mapped} interval={interval} />
+      <header className="rd-header">
+        <div className="rd-brand">{brand}</div>
+        <h2>
+          Rudraksha
+          <em>
+            loved by <b>our devotees</b>
+          </em>
+        </h2>
+      </header>
+      <div className="rd-stage">
+        {column([0, 2, 4])}
+        <div className="rd-product">
+          <Product src={productImage} />
+        </div>
+        {column([1, 3, 5])}
       </div>
     </section>
   );
 }
 
 const css = `
-.rv {
+.rd {
   position: relative;
-  display: grid;
-  place-items: center;
   box-sizing: border-box;
-  width: 100%;
-  min-height: 100vh;
-  --lw: min(25vw, 34vh);
-  padding: 48px;
-  overflow: hidden;
-  background: var(--accent);
-  font-family: var(--font-poppins), sans-serif;
-}
-.rv-letter { position: absolute; width: var(--lw); height: auto; overflow: visible; }
-.rv-r  { top: 1%; left: 3%; transform: rotate(-14deg); }
-.rv-e1 { top: 0; left: calc(50% - var(--lw) / 2); transform: rotate(12deg); }
-.rv-v  { top: 2%; right: 4%; transform: rotate(-12deg); }
-.rv-i  { bottom: 0; left: 4%; transform: rotate(10deg); }
-.rv-e2 { bottom: -2%; left: calc(50% - var(--lw) / 2); transform: rotate(-24deg); }
-.rv-w  { bottom: 1%; right: 3%; width: calc(var(--lw) * 1.27); transform: rotate(9deg); }
-/* paper grain over the terracotta */
-.rv::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.18;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.rv-decor { position: absolute; line-height: 1; color: var(--cream); }
-.rv-stroke { fill: none; stroke: var(--cream); stroke-width: 96; stroke-linejoin: miter; }
-.rv-e1 .rv-stroke, .rv-e2 .rv-stroke { stroke-width: 82; }
-.rv-w .rv-stroke { stroke-width: 80; }
-.rv-dot { fill: var(--cream); }
-.rv-on { fill: var(--accent); font-family: var(--font-poppins), sans-serif; font-weight: 600; }
-.rv-quote { fill: var(--accent); }
-
-.rv-content { position: relative; width: 100%; max-width: 1080px; text-align: center; }
-.rv-title {
-  display: inline-block;
-  margin: 0 0 40px;
-  padding: 10px 32px;
-  background: var(--accent);
-  border: 4px solid var(--cream);
-  border-radius: 999px;
-  color: var(--cream);
-  font: 700 32px var(--font-poppins), sans-serif;
-}
-.rv-grid {
   display: flex;
-  flex-wrap: nowrap;
-  animation: rv-in 0.5s ease both;
-  justify-content: center;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 56px 48px;
+  overflow: hidden;
+  font-family: var(--font-poppins), sans-serif;
+  color: #f8f6f1;
+  background:
+    radial-gradient(circle at 50% 54%, rgba(217, 157, 62, 0.24) 0%, rgba(90, 30, 25, 0) 48%),
+    radial-gradient(ellipse 26% 18% at 15% 22%, rgba(217, 157, 62, 0.08), transparent 100%),
+    radial-gradient(ellipse 28% 20% at 86% 78%, rgba(217, 157, 62, 0.08), transparent 100%),
+    linear-gradient(180deg, #3a110d 0%, #5a1e19 52%, #161210 100%);
+}
+.rd-header {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+.rd-brand {
+  font: 600 12px var(--font-poppins), sans-serif;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #d99d3e;
+}
+.rd h2 {
+  margin: 10px 0 0;
+  font: 600 clamp(34px, 5.5vh, 58px)/1.12 var(--font-cormorant), serif;
+  color: #f8f6f1;
+}
+.rd h2 em {
+  display: block;
+  font-weight: 400;
+  font-size: 0.78em;
+  color: #f2e8d5;
+}
+.rd-stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 1.05fr) 1fr;
+  align-items: center;
   gap: 28px;
+  width: 100%;
+  max-width: 1380px;
+  margin: 24px auto 0;
+  position: relative;
+  z-index: 2;
+}
+.rd-column {
+  display: flex;
+  flex-direction: column;
+  gap: 5vh;
+}
+.rd-column:first-child > :nth-child(2) {
+  transform: translateX(30px);
+}
+.rd-column:last-child > :nth-child(2) {
+  transform: translateX(-30px);
+}
+.rd-product {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.rd-mala {
+  width: 100%;
+  max-width: 440px;
+  max-height: 60vh;
+  object-fit: contain;
+  filter: drop-shadow(0 28px 34px rgba(10, 6, 4, 0.55));
+  transition: transform 0.5s ease;
+}
+.rd-mala:hover {
+  transform: scale(1.04);
+}
+.rd-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rv-card {
-  box-sizing: border-box;
-  flex: 1 1 0;
-  max-width: 380px;
-  padding: 32px 28px;
-  border-radius: 32px;
-  background: var(--cream);
-  box-shadow: 14px 22px 40px rgba(0, 0, 0, 0.3);
+  padding: 16px 20px;
+  border: 1.5px solid rgba(217, 157, 62, 0.65);
+  border-radius: 22px;
+  background: #f8f6f1;
+  box-shadow: 0 18px 36px -14px rgba(10, 6, 4, 0.5);
   color: #1f1814;
-  text-align: left;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: rd-in 0.55s ease both;
 }
-.rv-card:hover { transform: translateY(-8px); box-shadow: 18px 30px 48px rgba(0, 0, 0, 0.35); }
-@keyframes rv-in { from { opacity: 0; transform: translateX(60px); } }
-.rv-person { display: flex; align-items: center; gap: 14px; }
-.rv-avatar {
+.rd-body {
+  min-width: 0;
+}
+.rd-bubble blockquote {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #362217;
+}
+.rd-bubble figcaption {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6e6259;
+}
+.rd-avatar {
   flex: none;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #5a1e19;
-  color: #fff;
-  font-size: 24px;
+  color: #f8f6f1;
   font-weight: 700;
+  font-size: 17px;
 }
-.rv-name { font-size: 18px; font-weight: 700; }
-.rv-stars { color: #d99d3e; font-size: 18px; letter-spacing: 2px; }
-.rv-empty { color: #d6d0c4; }
-.rv-text { margin: 18px 0 0; font-size: 15px; line-height: 1.6; color: #362217; }
-
-/* short laptop screens: tighter cards so the hashtags stay visible */
-@media (min-width: 1000px) and (max-height: 750px) {
-  .rv-title { margin-bottom: 20px; font-size: 26px; }
-  .rv-card { padding: 18px 22px; }
-  .rv-text { margin-top: 10px; font-size: 14px; line-height: 1.45; }
+.rd-stars {
+  color: #c48424;
+  font-size: 13px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.rd-empty {
+  color: #d6d0c4;
+}
+@keyframes rd-in {
+  from { opacity: 0; scale: 0.9; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rv-grid { animation: none; }
-  .rv-card, .rv-card:hover { transition: none; transform: none; }
+  .rd-bubble { animation: none; }
 }
-@media (max-width: 700px) {
-  .rv-decor { display: none; }
-  .rv { --lw: 30vw; padding: calc(var(--lw) * 1.45) 20px; }
-  .rv-title { font-size: 22px; }
+@media (max-width: 960px) {
+  .rd { padding: 48px 20px; }
+  .rd-stage { display: flex; flex-direction: column; gap: 20px; }
+  .rd-product { order: -1; width: 100%; }
+  .rd-mala { max-width: 280px; }
+  .rd-column { width: 100%; max-width: 480px; gap: 14px; }
+  .rd-column > * { transform: none !important; }
 }
 `;
