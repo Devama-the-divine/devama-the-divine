@@ -25,13 +25,13 @@ export default function SignupPage() {
         <Image src={logo} alt="Devama" width={48} height={48} className="mx-auto h-12 w-auto" />
         <h1 className="font-serif text-3xl font-medium text-ink">Create Devama Space</h1>
         <p className="text-sm text-clay">
-          Join the sacred community with one-tap OTP verification.
+          Create your Devama account synced directly with Shopify.
         </p>
         <button
           onClick={() => setModalOpen(true)}
           className="btn-sheen w-full rounded-xl bg-maroon hover:bg-maroon-deep text-cream py-3.5 text-sm font-semibold tracking-wide shadow-sm"
         >
-          Sign up with Mobile OTP
+          Create account
         </button>
         <div className="pt-2">
           <Link href="/" className="text-xs text-clay hover:text-maroon underline">
@@ -40,7 +40,7 @@ export default function SignupPage() {
         </div>
       </div>
 
-      <AuthModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+      <AuthModal isOpen={modalOpen} onClose={() => setModalOpen(false)} initialTab="signup" />
     </main>
   );
 }

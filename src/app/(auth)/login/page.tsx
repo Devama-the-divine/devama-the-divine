@@ -27,7 +27,7 @@ export default function LoginPage() {
         <Image src={logo} alt="Devama" width={48} height={48} className="mx-auto h-12 w-auto" />
         <h1 className="font-serif text-3xl font-medium text-ink">Welcome to Devama</h1>
         <p className="text-sm text-clay">
-          Experience frictionless login with our mobile OTP & one-tap verification modal.
+          Sign in to your Devama Shopify account to access your orders and wishlist.
         </p>
         <button
           onClick={() => setModalOpen(true)}
