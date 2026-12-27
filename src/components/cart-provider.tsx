@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 import type { DemoCartItem } from "@/lib/demo-cart";
+import { useAuth } from "./auth-provider";
+import AuthModal from "./auth-modal";
 
 /**
  * Basket state for the whole app.
@@ -78,6 +80,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [checkoutUrl, setCheckoutUrl] = useState("/checkout");
   const [error, setError] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const { isLoggedIn } = useAuth();
 
   useEffect(() => {
     let cancelled = false;
@@ -128,6 +132,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const add = useCallback(
     (item: AddPayload, quantity = 1) => {
+      if (!isLoggedIn) {
+        setAuthModalOpen(true);
+        return;
+      }
       if (mode === "shopify") {
         if (!item.variantId) {
           setError(
@@ -158,7 +166,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ];
       });
     },
-    [mode, post]
+    [isLoggedIn, mode, post]
   );
 
   const updateQty = useCallback(
@@ -205,7 +213,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     };
   }, [mode, items, checkoutUrl, error, add, updateQty, remove]);
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+      />
+    </CartContext.Provider>
+  );
 }
 
 export function useCart(): CartContextValue {

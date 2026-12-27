@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { IconCheck, IconPlus } from "./icons";
 import { useCart, type AddPayload } from "./cart-provider";
+import { useAuth } from "./auth-provider";
 
 /**
  * Add-to-cart used on product cards and wishlist items. When the Shopify
@@ -27,8 +28,13 @@ export default function AddToCartButton({
 }) {
   const [added, setAdded] = useState(false);
   const cart = useCart();
+  const { isLoggedIn } = useAuth();
 
   const move = () => {
+    if (!isLoggedIn) {
+      if (item) cart.add(item, 1); // opens sign-in modal
+      return;
+    }
     if (item) {
       cart.add(item, 1);
       onMoved?.();

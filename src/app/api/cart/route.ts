@@ -10,6 +10,7 @@ import {
   isShopifyConfigured,
   type CartSnapshot,
 } from "@/lib/shopify-cart";
+import { customerCookieName } from "@/lib/shopify-auth";
 import { getDemoCart, demoSubtotal } from "@/lib/demo-cart";
 
 /**
@@ -113,6 +114,15 @@ export async function POST(request: Request) {
 
   try {
     const cookieStore = await cookies();
+
+    // Enforce login before any cart mutation in live Shopify mode.
+    if (!cookieStore.get(customerCookieName())?.value) {
+      return NextResponse.json(
+        { error: "Please sign in to add items to your cart." },
+        { status: 401 }
+      );
+    }
+
     const name = cartCookieName();
     const existing = cookieStore.get(name)?.value;
 
