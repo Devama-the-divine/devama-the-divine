@@ -13,10 +13,12 @@ export default function CommunityBanner({ image }: { image: string }) {
         className="object-cover object-center"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/60" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-coal via-coal/30 to-black/30" />
+      {/* Deep bottom dissolve into Selected Collections */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-b from-transparent via-coal/75 to-coal sm:h-72" />
 
       {/* Content */}
-      <div className="relative z-10 mx-auto flex min-h-[540px] max-w-[1600px] flex-col justify-between p-6 sm:min-h-[640px] sm:p-10 lg:min-h-[720px] lg:p-12">
+      <div className="relative z-10 mx-auto flex min-h-[540px] max-w-[1600px] flex-col justify-between p-6 pb-20 sm:min-h-[640px] sm:p-10 sm:pb-28 lg:min-h-[720px] lg:p-12 lg:pb-32">
         {/* Top Row: Headline left + Floating mini product card right */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-xl">

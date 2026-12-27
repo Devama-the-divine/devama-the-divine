@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Reveal from "./reveal";
 import type { CollectionCard, Product } from "@/lib/types";
 
 function shortTitle(title: string): string {
@@ -30,18 +31,20 @@ export default function SelectedCollections({
   const items = collections.slice(0, 4);
 
   return (
-    <section className="w-full bg-coal text-cream py-12 sm:py-16 lg:py-20">
+    <section className="relative z-20 -mt-12 w-full bg-gradient-to-b from-transparent via-coal/95 via-15% to-coal pt-20 pb-12 text-cream sm:-mt-20 sm:pt-28 sm:pb-16 lg:pb-20">
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        <h2 className="mb-5 text-xs font-medium tracking-tight text-cream/85 sm:text-[13px]">
-          Selected Collections
-        </h2>
+        <Reveal>
+          <h2 className="mb-5 text-xs font-medium tracking-tight text-cream/85 sm:text-[13px]">
+            Selected Collections
+          </h2>
+        </Reveal>
 
         {/* 4-column numbered dark showcase + hairline product lists */}
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {items.map((col, idx) => {
             const linked = matchProducts(col.title, products);
             return (
-              <div key={col.title} className="flex flex-col">
+              <Reveal key={col.title} delay={idx * 90} className="flex flex-col">
                 {/* Dark rounded portrait card with index number */}
                 <Link
                   href={col.href}
@@ -95,7 +98,7 @@ export default function SelectedCollections({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Reveal>
             );
           })}
         </div>
