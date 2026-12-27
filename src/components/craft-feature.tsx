@@ -60,6 +60,7 @@ export default function CraftFeature({ image }: { image?: string }) {
               src={src}
               alt="Sacred Ganesha Yantra artwork"
               fill
+              unoptimized
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-contain object-center transition-transform duration-700 hover:scale-[1.03]"
             />
