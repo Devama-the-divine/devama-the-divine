@@ -1,22 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import ChunkedVideo from "@/components/chunked-video";
+import { inr } from "@/lib/format";
 
 interface VideoItem {
   id: string;
   title: string;
+  shortTitle: string;
   description: string;
-  streamUrl: string; // HLS .m3u8 or /api/stream/...
+  streamUrl: string;
+  poster: string;
   duration: string;
-  views: string;
-  date: string;
-  channel: {
-    name: string;
-    verified: boolean;
-    subscribers: string;
-  };
+  channel: string;
   relatedProducts: {
     title: string;
     price: number;
@@ -28,18 +26,14 @@ interface VideoItem {
 const PLAYLIST: VideoItem[] = [
   {
     id: "rudraksha-meditation",
-    title: "How to Meditate with a 5 Mukhi Rudraksha Mala — Sacred Pranayama Guide",
+    title: "How to Meditate with a 5 Mukhi Rudraksha Mala",
+    shortTitle: "5 Mukhi Rudraksha Guide",
     description:
-      "A complete walkthrough on holding, counting, and activating your 5 Mukhi Rudraksha beads during morning Japa meditation. Consecrated through Vedic mantras before dispatch.",
+      "A calm walkthrough on holding, counting, and activating your 5 Mukhi Rudraksha beads during morning Japa meditation.",
     streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    poster: "/login-bg-hd-notext.jpg",
     duration: "10:24",
-    views: "24.8K views",
-    date: "3 days ago",
-    channel: {
-      name: "Devama The Divine",
-      verified: true,
-      subscribers: "128K devotees",
-    },
+    channel: "Devama The Divine",
     relatedProducts: [
       {
         title: "5 Mukhi Rudraksha Mala (108+1 Beads)",
@@ -59,18 +53,15 @@ const PLAYLIST: VideoItem[] = [
   },
   {
     id: "karungali-demo",
-    title: "Karungali Ebony Wood vs Fake Replicas: Water Density & Authenticity Test",
+    title: "Karungali Ebony Wood: Density & Authenticity Test",
+    shortTitle: "Karungali Authenticity Test",
     description:
-      "Watch our laboratory density sink test and inspect the jet-black natural grain of authentic Karungali wood harvested from aged South Indian ebony trees.",
-    streamUrl: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+      "Watch our water density sink test and inspect the natural jet-black grain of genuine South Indian Karungali ebony wood.",
+    streamUrl:
+      "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+    poster: "/login-scene-left.jpg",
     duration: "08:15",
-    views: "52.1K views",
-    date: "1 week ago",
-    channel: {
-      name: "Devama The Divine",
-      verified: true,
-      subscribers: "128K devotees",
-    },
+    channel: "Devama The Divine",
     relatedProducts: [
       {
         title: "Original Karungali Mala 8mm",
@@ -83,21 +74,17 @@ const PLAYLIST: VideoItem[] = [
   },
   {
     id: "kuber-potli",
-    title: "Placing the Kuber Potli in Your Home: Auspicious North-East Direction Ritual",
+    title: "Placing the Kuber Potli: North-East Direction Ritual",
+    shortTitle: "Kuber Potli Setup",
     description:
-      "Step-by-step guidance on unwrapping your energized Kuber potli, lighting the diya, and placing the sacred herbs and coins for domestic prosperity.",
+      "Step-by-step guidance on unwrapping your energized Kuber potli, lighting the diya, and placing the sacred items for daily harmony.",
     streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    poster: "/craft-ganesha-yantra.jpg",
     duration: "12:40",
-    views: "18.3K views",
-    date: "2 weeks ago",
-    channel: {
-      name: "Devama The Divine",
-      verified: true,
-      subscribers: "128K devotees",
-    },
+    channel: "Devama The Divine",
     relatedProducts: [
       {
-        title: "Kuber Poojan Potli with Consecrated Yantra",
+        title: "Kuber Poojan Potli with Yantra",
         price: 999,
         image:
           "https://devamathedivine.com/cdn/shop/collections/devama-potli-collection.png?width=400",
@@ -105,202 +92,188 @@ const PLAYLIST: VideoItem[] = [
       },
     ],
   },
+  {
+    id: "ganesha-yantra",
+    title: "Daily Ritual Care for Sacred Yantras & Malas",
+    shortTitle: "Care & Energisation",
+    description:
+      "Simple weekly cleaning, storage, and mantra care guidance to keep your sacred pieces in good condition for years.",
+    streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    poster: "/contact-ganesha-crimson.jpg",
+    duration: "06:18",
+    channel: "Devama The Divine",
+    relatedProducts: [
+      {
+        title: "5 Mukhi Rudraksha Mala",
+        price: 1499,
+        image:
+          "https://devamathedivine.com/cdn/shop/files/1_722ae3a9-a9ae-48f7-9fc2-9f8188f1864d.png?width=400",
+        handle: "5-mukhi-rudraksha",
+      },
+    ],
+  },
 ];
 
 export default function WatchPage() {
   const [currentVideo, setCurrentVideo] = useState<VideoItem>(PLAYLIST[0]);
-  const [isLiked, setIsLiked] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+
+  const others = PLAYLIST.filter((v) => v.id !== currentVideo.id);
 
   return (
-    <main className="min-h-screen bg-[#FBF7F0] text-ink pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        {/* Breadcrumb Navigation */}
-        <nav className="text-xs text-clay mb-4 flex items-center gap-2">
-          <Link href="/" className="hover:text-maroon">Home</Link>
-          <span>/</span>
-          <Link href="/videos" className="hover:text-maroon">Videos</Link>
-          <span>/</span>
-          <span className="text-ink font-medium truncate">{currentVideo.title}</span>
-        </nav>
-
-        {/* YouTube-Style Layout: Video Left (8 cols) + Sidebar Right (4 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* Main Video Section */}
-          <div className="lg:col-span-8 space-y-4">
-            
-            {/* 16:9 Cinema Player with Chunking & HLS */}
-            <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl bg-black border border-line">
-              <ChunkedVideo
-                src={currentVideo.streamUrl}
-                poster="https://devamathedivine.com/cdn/shop/files/Banner_unfadded_c95e4b43-3a2c-4a0a-b20b-19883a9e7c0e.jpg?v=1783797078&width=1600"
-                autoPlay={false}
-                muted={false}
-                controls={true}
-              />
-            </div>
-
-            {/* Video Title */}
-            <h1 className="font-serif text-2xl sm:text-3xl font-medium text-ink leading-snug">
+    <main className="min-h-screen bg-cream py-8 sm:py-12">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Dark Cinema Player Shell matching reference */}
+        <section className="overflow-hidden rounded-3xl bg-[#0e1015] p-5 text-white shadow-[0_30px_80px_-28px_rgba(14,16,21,0.55)] sm:p-8 lg:p-10">
+          {/* Header */}
+          <header className="mb-6">
+            <h1 className="font-sans text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl lg:text-4xl">
               {currentVideo.title}
             </h1>
+            <p className="mt-2 flex items-center gap-2 text-xs text-white/70">
+              <span className="h-2.5 w-2.5 rounded-full bg-gold" aria-hidden="true" />
+              <span>{currentVideo.channel}</span>
+              <span className="text-white/40">·</span>
+              <span>{currentVideo.duration}</span>
+            </p>
+          </header>
 
-            {/* Channel, Likes & Actions Row */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-line">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-maroon text-cream flex items-center justify-center font-serif text-lg font-bold shadow-xs">
-                  D
+          {/* Main Grid: Player + Other Videos sidebar */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_250px] lg:items-start">
+            {/* Left: Main Video Stage */}
+            <div>
+              <div className="relative overflow-hidden rounded-2xl bg-black">
+                <ChunkedVideo
+                  key={currentVideo.id}
+                  src={currentVideo.streamUrl}
+                  poster={currentVideo.poster}
+                />
+              </div>
+
+              {/* Clean light-cream description / control strip below player */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-cream-card px-5 py-3.5 text-ink">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-ink sm:text-sm">
+                    Now playing · {currentVideo.shortTitle}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-clay">
+                    Duration {currentVideo.duration} · {currentVideo.channel}
+                  </p>
                 </div>
-                <div>
-                  <div className="flex items-center gap-1.5 font-semibold text-sm text-ink">
-                    <span>{currentVideo.channel.name}</span>
-                    <span className="text-gold text-xs">✓</span>
-                  </div>
-                  <span className="text-xs text-clay">
-                    {currentVideo.channel.subscribers}
-                  </span>
-                </div>
                 <button
-                  onClick={() => setSubscribed((s) => !s)}
-                  className={`ml-3 px-5 py-2 rounded-full text-xs font-semibold transition-all shadow-xs ${
-                    subscribed
-                      ? "bg-sand text-ink hover:bg-line"
-                      : "bg-maroon hover:bg-maroon-deep text-cream btn-sheen"
-                  }`}
+                  type="button"
+                  onClick={() => setShowMore((v) => !v)}
+                  className="shrink-0 rounded-full bg-coal px-4 py-1.5 text-[11px] font-semibold text-cream transition-colors hover:bg-maroon"
                 >
-                  {subscribed ? "Subscribed" : "Subscribe"}
+                  {showMore ? "Hide details" : "More details"}
                 </button>
               </div>
 
-              {/* Action buttons */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setIsLiked((l) => !l)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border border-line transition-colors ${
-                    isLiked ? "bg-maroon/10 text-maroon border-maroon/30" : "bg-white text-ink hover:bg-sand/40"
-                  }`}
-                >
-                  <span>{isLiked ? "❤️ Liked" : "🤍 Like"}</span>
-                </button>
-                <button
-                  onClick={() => {
-                    if (navigator.share) {
-                      navigator.share({ title: currentVideo.title, url: window.location.href });
-                    }
-                  }}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium border border-line bg-white hover:bg-sand/40 transition-colors"
-                >
-                  <span>↗ Share</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Expandable Video Description Box */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-cream-card border border-line space-y-2">
-              <div className="flex items-center gap-3 text-xs font-semibold text-ink">
-                <span>{currentVideo.views}</span>
-                <span>•</span>
-                <span>{currentVideo.date}</span>
-                <span className="ml-auto px-2 py-0.5 rounded bg-sand font-mono text-[10px] text-clay">
-                  HLS CHUNKED STREAM
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-clay leading-relaxed">
-                {currentVideo.description}
-              </p>
-            </div>
-
-            {/* Featured Product Shelf (Shopify Integrated in Video) */}
-            <div className="pt-2">
-              <h3 className="eyebrow text-terracotta text-xs mb-3">
-                Sacred Pieces Featured in this Video
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {currentVideo.relatedProducts.map((p) => (
-                  <div
-                    key={p.handle}
-                    className="flex items-center gap-4 p-3 rounded-2xl border border-line bg-white shadow-xs hover:border-gold-deep transition-all"
-                  >
-                    <img
-                      src={p.image}
-                      alt={p.title}
-                      className="w-16 h-16 rounded-xl object-contain bg-sand/30 p-1"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-serif text-sm font-medium text-ink truncate">
-                        {p.title}
-                      </p>
-                      <p className="text-xs font-semibold text-maroon mt-0.5">
-                        ₹{p.price.toLocaleString("en-IN")}
-                      </p>
-                      <Link
-                        href={`/products/${p.handle}`}
-                        className="text-[11px] font-medium text-gold-deep hover:underline mt-1 inline-block"
-                      >
-                        View Sacred Piece →
-                      </Link>
+              {/* Expandable description + featured pieces */}
+              {showMore && (
+                <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-5">
+                  <p className="text-sm leading-relaxed text-white/80">
+                    {currentVideo.description}
+                  </p>
+                  {currentVideo.relatedProducts.length > 0 && (
+                    <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {currentVideo.relatedProducts.map((prod) => (
+                        <Link
+                          key={prod.handle}
+                          href={`/products/${prod.handle}`}
+                          className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-2.5 transition-colors hover:border-gold/50 hover:bg-white/10"
+                        >
+                          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-black/30">
+                            <Image
+                              src={prod.image}
+                              alt={prod.title}
+                              fill
+                              sizes="48px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-white">
+                              {prod.title}
+                            </p>
+                            <p className="text-[11px] text-gold">
+                              {inr(prod.price)}
+                            </p>
+                          </div>
+                        </Link>
+                      ))}
                     </div>
-                  </div>
+                  )}
+                </div>
+              )}
+
+              {/* Subtle MORE toggle centered like reference */}
+              <div className="mt-5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowMore((v) => !v)}
+                  className="flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60 transition-colors hover:text-white"
+                >
+                  <span>{showMore ? "Less" : "More"}</span>
+                  <span
+                    className={`transition-transform ${showMore ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  >
+                    ⌄
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right: Other Videos Stacked Cards */}
+            <aside>
+              <div className="mb-3 rounded-lg bg-white px-3 py-2 text-xs font-bold text-[#0e1015]">
+                Other Videos
+              </div>
+              <div className="space-y-3">
+                {others.map((video) => (
+                  <button
+                    key={video.id}
+                    type="button"
+                    onClick={() => {
+                      setCurrentVideo(video);
+                      setShowMore(false);
+                    }}
+                    className="group relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-black text-left"
+                  >
+                    <Image
+                      src={video.poster}
+                      alt={video.shortTitle}
+                      fill
+                      sizes="250px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
+
+                    {/* Centered white play circle */}
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0e1015] shadow-md transition-transform group-hover:scale-110">
+                        <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 h-3.5 w-3.5" aria-hidden="true">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </span>
+                    </span>
+
+                    <div className="absolute inset-x-0 bottom-0 p-2.5">
+                      <p className="line-clamp-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                        {video.shortTitle}
+                      </p>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-white/75">
+                        <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+                        <span>{video.duration}</span>
+                      </p>
+                    </div>
+                  </button>
                 ))}
               </div>
-            </div>
+            </aside>
           </div>
-
-          {/* Sidebar / Recommended Playlist */}
-          <div className="lg:col-span-4 space-y-4">
-            <h2 className="font-serif text-xl font-medium text-ink">
-              Ritual & Guidance Videos
-            </h2>
-            <div className="space-y-3">
-              {PLAYLIST.map((video) => {
-                const isActive = video.id === currentVideo.id;
-                return (
-                  <div
-                    key={video.id}
-                    onClick={() => setCurrentVideo(video)}
-                    className={`flex gap-3 p-2.5 rounded-2xl border cursor-pointer transition-all ${
-                      isActive
-                        ? "bg-maroon/8 border-maroon/30 shadow-xs"
-                        : "bg-white border-line hover:border-gold/60 hover:bg-cream-card"
-                    }`}
-                  >
-                    {/* Thumbnail preview */}
-                    <div className="relative w-36 h-22 rounded-xl overflow-hidden bg-black shrink-0">
-                      <img
-                        src="https://devamathedivine.com/cdn/shop/files/Banner_unfadded_c95e4b43-3a2c-4a0a-b20b-19883a9e7c0e.jpg?v=1783797078&width=400"
-                        alt={video.title}
-                        className="w-full h-full object-cover opacity-80"
-                      />
-                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[10px] font-mono text-white">
-                        {video.duration}
-                      </span>
-                      {isActive && (
-                        <div className="absolute inset-0 bg-maroon/20 flex items-center justify-center">
-                          <span className="w-6 h-6 rounded-full bg-maroon text-cream flex items-center justify-center text-xs">
-                            ▶
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Details */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-                      <h4 className="text-xs font-semibold text-ink line-clamp-2 leading-snug">
-                        {video.title}
-                      </h4>
-                      <p className="text-[11px] text-clay">{video.channel.name}</p>
-                      <p className="text-[10px] text-clay/70">
-                        {video.views} • {video.date}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-        </div>
+        </section>
       </div>
     </main>
   );
