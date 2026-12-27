@@ -124,22 +124,22 @@ export default function ContactUsPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#2a1010]">
               <Image
-                src="/login-bg-hd-notext.jpg"
-                alt="Sacred altar essentials"
+                src="/contact-ganesha-crimson.jpg"
+                alt="Lord Ganesha and Shivling sacred artwork"
                 fill
                 sizes="(max-width: 1024px) 45vw, 24vw"
-                className="object-cover"
+                className="object-cover object-center"
               />
             </div>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white">
               <Image
-                src="/login-scene-left.jpg"
-                alt="Devama The Divine ritual practice"
+                src="/contact-hanuman-ink.jpg"
+                alt="Lord Hanuman ink illustration"
                 fill
                 sizes="(max-width: 1024px) 45vw, 24vw"
-                className="object-cover"
+                className="object-cover object-center"
               />
             </div>
           </div>
