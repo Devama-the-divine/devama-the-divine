@@ -2,6 +2,10 @@ import Hero from "@/components/hero";
 import TopTen from "@/components/top-ten";
 import FeaturedReleases from "@/components/featured-releases";
 import CraftFeature from "@/components/craft-feature";
+import BrowseCategories from "@/components/browse-categories";
+import ClassicStyles from "@/components/classic-styles";
+import InTheWild from "@/components/in-the-wild";
+import CommunityBanner from "@/components/community-banner";
 import UspStrip from "@/components/usp-strip";
 import PromoBanner from "@/components/promo-banner";
 import CollectionCards from "@/components/collection-cards";
@@ -33,6 +37,10 @@ export default async function Home() {
       <TopTen products={products} />
       <FeaturedReleases products={products} />
       <CraftFeature image={sectionImages.informed} />
+      <BrowseCategories collections={collections} />
+      <ClassicStyles products={products} lifestyleImage={sectionImages.everyday} />
+      <InTheWild collections={collections} />
+      <CommunityBanner image={sectionImages.hero} />
       <UspStrip />
       <PromoBanner />
       <CollectionCards collections={collections} />
