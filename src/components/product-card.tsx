@@ -7,12 +7,12 @@ import { inr } from "@/lib/format";
 import { useCart } from "./cart-provider";
 import type { Product } from "@/lib/types";
 
-function categoryGroup(category: string): string {
-  const c = category.toUpperCase();
-  if (c.includes("RUDRAKSHA")) return "Rudraksha";
-  if (c.includes("KARUNGALI") || c.includes("EBONY")) return "Karungali";
-  if (c.includes("POTL") || c.includes("POTALI")) return "Potali";
-  if (c.includes("BRACELET")) return "Bracelets";
+function categoryGroup(category: string, title = ""): string {
+  const hay = `${category} ${title}`.toUpperCase();
+  if (hay.includes("RUDRAKSHA") || hay.includes("MUKHI")) return "Rudraksha";
+  if (hay.includes("KARUNGALI") || hay.includes("EBONY")) return "Karungali";
+  if (hay.includes("POTL") || hay.includes("POTALI")) return "Potali";
+  if (hay.includes("BRACELET")) return "Bracelets";
   return "Sacred Pieces";
 }
 
@@ -78,7 +78,7 @@ export default function ProductCard({
           {shortTitle(product.title)}
         </Link>
         <p className="mt-0.5 line-clamp-1 text-[11px] text-clay">
-          {categoryGroup(product.category)}
+          {categoryGroup(product.category, product.title)}
           {product.options?.[0] ? ` · ${product.options[0]}` : ""}
         </p>
 

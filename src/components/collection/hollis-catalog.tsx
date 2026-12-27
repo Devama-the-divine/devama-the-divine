@@ -16,12 +16,12 @@ const PRICE_BUCKETS = [
   { id: "1500-plus", label: "Over ₹1,500", min: 1500, max: Infinity },
 ];
 
-function categoryGroup(category: string): string {
-  const c = category.toUpperCase();
-  if (c.includes("RUDRAKSHA")) return "Rudraksha";
-  if (c.includes("KARUNGALI") || c.includes("EBONY")) return "Karungali";
-  if (c.includes("POTL") || c.includes("POTALI")) return "Potali";
-  if (c.includes("BRACELET")) return "Bracelets";
+function categoryGroup(category: string, title = ""): string {
+  const hay = `${category} ${title}`.toUpperCase();
+  if (hay.includes("RUDRAKSHA") || hay.includes("MUKHI")) return "Rudraksha";
+  if (hay.includes("KARUNGALI") || hay.includes("EBONY")) return "Karungali";
+  if (hay.includes("POTL") || hay.includes("POTALI")) return "Potali";
+  if (hay.includes("BRACELET")) return "Bracelets";
   return "Sacred Pieces";
 }
 
@@ -54,62 +54,93 @@ export default function HollisCatalog({
   const [addedId, setAddedId] = useState<string | null>(null);
   const [query, setQuery] = useState(initialQuery);
 
-  // Live category counts
-  const categoryCounts = useMemo(() => {
+  const matchesQuery = (p: Product) => {
+    if (!query.trim()) return true;
+    const q = query.trim().toLowerCase();
+    return (
+      p.title.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q) ||
+      categoryGroup(p.category, p.title).toLowerCase().includes(q)
+    );
+  };
+
+  const matchesPrice = (p: Product) => {
+    if (selectedPrices.length === 0) return true;
+    return selectedPrices.some((id) => {
+      const b = PRICE_BUCKETS.find((x) => x.id === id);
+      return b ? p.price >= b.min && p.price <= b.max : true;
+    });
+  };
+
+  const matchesCat = (p: Product) => {
+    if (selectedCats.length === 0) return true;
+    return selectedCats.includes(categoryGroup(p.category, p.title));
+  };
+
+  const matchesStock = (p: Product) => {
+    if (!inStockOnly) return true;
+    return p.availableForSale !== false;
+  };
+
+  // All possible category keys (always keep chips visible in stable order)
+  const allCategoryKeys = useMemo(() => {
     const map = new Map<string, number>();
     for (const p of products) {
-      const g = categoryGroup(p.category);
+      const g = categoryGroup(p.category, p.title);
       map.set(g, (map.get(g) ?? 0) + 1);
     }
-    return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+    return Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([cat]) => cat);
   }, [products]);
 
-  // Live price bucket counts
+  // Dynamic faceted category counts (respects search, price, and stock)
+  const categoryCounts = useMemo(() => {
+    const base = products.filter(
+      (p) => matchesQuery(p) && matchesPrice(p) && matchesStock(p)
+    );
+    const map = new Map<string, number>();
+    for (const cat of allCategoryKeys) map.set(cat, 0);
+    for (const p of base) {
+      const g = categoryGroup(p.category, p.title);
+      map.set(g, (map.get(g) ?? 0) + 1);
+    }
+    return allCategoryKeys.map((cat) => [cat, map.get(cat) ?? 0] as [string, number]);
+  }, [products, allCategoryKeys, query, selectedPrices, inStockOnly]);
+
+  // Dynamic faceted price bucket counts (respects search, category, and stock)
   const priceCounts = useMemo(() => {
+    const base = products.filter(
+      (p) => matchesQuery(p) && matchesCat(p) && matchesStock(p)
+    );
     return PRICE_BUCKETS.map((b) => ({
       ...b,
-      count: products.filter((p) => p.price >= b.min && p.price <= b.max).length,
+      count: base.filter((p) => p.price >= b.min && p.price <= b.max).length,
     }));
-  }, [products]);
+  }, [products, query, selectedCats, inStockOnly]);
 
   const maxPriceCount = Math.max(1, ...priceCounts.map((b) => b.count));
 
-  const inStockCount = useMemo(
-    () => products.filter((p) => p.availableForSale !== false).length,
-    [products]
-  );
+  // Dynamic faceted in-stock count (respects search, category, and price)
+  const inStockCount = useMemo(() => {
+    return products.filter(
+      (p) =>
+        matchesQuery(p) &&
+        matchesCat(p) &&
+        matchesPrice(p) &&
+        p.availableForSale !== false
+    ).length;
+  }, [products, query, selectedCats, selectedPrices]);
 
   // Filtered + sorted products
   const filtered = useMemo(() => {
-    let list = [...products];
-
-    if (query.trim()) {
-      const q = query.trim().toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
-      );
-    }
-
-    if (selectedCats.length > 0) {
-      list = list.filter((p) =>
-        selectedCats.includes(categoryGroup(p.category))
-      );
-    }
-
-    if (selectedPrices.length > 0) {
-      list = list.filter((p) =>
-        selectedPrices.some((id) => {
-          const b = PRICE_BUCKETS.find((x) => x.id === id);
-          return b ? p.price >= b.min && p.price <= b.max : true;
-        })
-      );
-    }
-
-    if (inStockOnly) {
-      list = list.filter((p) => p.availableForSale !== false);
-    }
+    const list = products.filter(
+      (p) =>
+        matchesQuery(p) &&
+        matchesCat(p) &&
+        matchesPrice(p) &&
+        matchesStock(p)
+    );
 
     if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
     if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
@@ -226,7 +257,7 @@ export default function HollisCatalog({
                   {shortTitle(spotlight.title)}
                 </p>
                 <p className="truncate text-[10px] text-clay">
-                  {categoryGroup(spotlight.category)}
+                  {categoryGroup(spotlight.category, spotlight.title)}
                 </p>
                 <p className="mt-0.5 text-xs font-semibold text-ink">
                   {inr(spotlight.price)}
@@ -452,7 +483,7 @@ export default function HollisCatalog({
                         {shortTitle(p.title)}
                       </Link>
                       <p className="mt-0.5 line-clamp-1 text-[11px] text-clay">
-                        {categoryGroup(p.category)}
+                        {categoryGroup(p.category, p.title)}
                         {p.options?.[0] ? ` · ${p.options[0]}` : ""}
                       </p>
 
