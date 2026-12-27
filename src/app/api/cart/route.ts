@@ -7,10 +7,11 @@ import {
   cartLinesAdd,
   cartLinesUpdate,
   cartLinesRemove,
+  cartBuyerIdentityUpdate,
   isShopifyConfigured,
   type CartSnapshot,
 } from "@/lib/shopify-cart";
-import { customerCookieName } from "@/lib/shopify-auth";
+import { customerCookieName, shopifyCustomerGet } from "@/lib/shopify-auth";
 import { getDemoCart, demoSubtotal } from "@/lib/demo-cart";
 
 /**
@@ -114,14 +115,21 @@ export async function POST(request: Request) {
 
   try {
     const cookieStore = await cookies();
+    const customerToken = cookieStore.get(customerCookieName())?.value;
 
     // Enforce login before any cart mutation in live Shopify mode.
-    if (!cookieStore.get(customerCookieName())?.value) {
+    if (!customerToken) {
       return NextResponse.json(
         { error: "Please sign in to add items to your cart." },
         { status: 401 }
       );
     }
+
+    const customer = await shopifyCustomerGet(customerToken).catch(() => null);
+    const buyerIdentity = {
+      customerAccessToken: customerToken,
+      ...(customer?.email ? { email: customer.email } : {}),
+    };
 
     const name = cartCookieName();
     const existing = cookieStore.get(name)?.value;
@@ -133,7 +141,9 @@ export async function POST(request: Request) {
         body.action === "add" && body.variantId && body.quantity
           ? [{ variantId: body.variantId, quantity: body.quantity }]
           : [];
-      return NextResponse.json(await finalize(await cartCreate(seed)));
+      return NextResponse.json(
+        await finalize(await cartCreate(seed, buyerIdentity))
+      );
     }
 
     let snapshot: CartSnapshot;
@@ -141,6 +151,10 @@ export async function POST(request: Request) {
       snapshot = await cartLinesAdd(existing, [
         { variantId: body.variantId, quantity: body.quantity },
       ]);
+      // Ensure the buyer's email & Shopify account are attached to checkout
+      snapshot = await cartBuyerIdentityUpdate(snapshot.cartId ?? existing, buyerIdentity).catch(
+        () => snapshot
+      );
     } else if (body.action === "update" && body.lineId && typeof body.quantity === "number") {
       snapshot =
         body.quantity >= 1

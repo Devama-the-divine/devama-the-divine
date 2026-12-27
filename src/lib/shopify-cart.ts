@@ -157,8 +157,19 @@ export async function cartGet(cartId: string): Promise<CartSnapshot> {
 }
 
 export async function cartCreate(
-  lines: CartLineInput[]
+  lines: CartLineInput[],
+  buyerIdentity?: { email?: string; customerAccessToken?: string }
 ): Promise<CartSnapshot> {
+  const input: Record<string, unknown> = {
+    lines: lines.map((l) => ({
+      merchandiseId: l.variantId,
+      quantity: l.quantity,
+    })),
+  };
+  if (buyerIdentity?.customerAccessToken || buyerIdentity?.email) {
+    input.buyerIdentity = buyerIdentity;
+  }
+
   const data = await storefront<{
     cartCreate: { cart: CartFields | null; userErrors: { message: string }[] };
   }>(
@@ -171,14 +182,7 @@ export async function cartCreate(
       }
       ${CART_FRAGMENT}
     `,
-    {
-      input: {
-        lines: lines.map((l) => ({
-          merchandiseId: l.variantId,
-          quantity: l.quantity,
-        })),
-      },
-    },
+    { input },
     { noStore: true }
   );
   if (data.cartCreate.userErrors.length || !data.cartCreate.cart) {
@@ -280,6 +284,42 @@ export async function cartLinesRemove(
     );
   }
   return mapCart(data.cartLinesRemove.cart);
+}
+
+export async function cartBuyerIdentityUpdate(
+  cartId: string,
+  buyerIdentity: { email?: string; customerAccessToken?: string }
+): Promise<CartSnapshot> {
+  const data = await storefront<{
+    cartBuyerIdentityUpdate: {
+      cart: CartFields | null;
+      userErrors: { message: string }[];
+    };
+  }>(
+    /* GraphQL */ `
+      mutation cartBuyerIdentityUpdate(
+        $cartId: ID!
+        $buyerIdentity: CartBuyerIdentityInput!
+      ) {
+        cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+          cart { ...CartFields }
+          userErrors { message }
+        }
+      }
+      ${CART_FRAGMENT}
+    `,
+    { cartId, buyerIdentity },
+    { noStore: true }
+  );
+  if (
+    data.cartBuyerIdentityUpdate.userErrors.length ||
+    !data.cartBuyerIdentityUpdate.cart
+  ) {
+    throw new Error(
+      `cartBuyerIdentityUpdate: ${data.cartBuyerIdentityUpdate.userErrors.map((e) => e.message).join("; ")}`
+    );
+  }
+  return mapCart(data.cartBuyerIdentityUpdate.cart);
 }
 
 export { isShopifyConfigured };
