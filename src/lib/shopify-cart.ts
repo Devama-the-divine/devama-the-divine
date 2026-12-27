@@ -171,7 +171,14 @@ export async function cartCreate(
       }
       ${CART_FRAGMENT}
     `,
-    { input: { lines } },
+    {
+      input: {
+        lines: lines.map((l) => ({
+          merchandiseId: l.variantId,
+          quantity: l.quantity,
+        })),
+      },
+    },
     { noStore: true }
   );
   if (data.cartCreate.userErrors.length || !data.cartCreate.cart) {
@@ -198,7 +205,13 @@ export async function cartLinesAdd(
       }
       ${CART_FRAGMENT}
     `,
-    { cartId, lines },
+    {
+      cartId,
+      lines: lines.map((l) => ({
+        merchandiseId: l.variantId,
+        quantity: l.quantity,
+      })),
+    },
     { noStore: true }
   );
   if (data.cartLinesAdd.userErrors.length || !data.cartLinesAdd.cart) {
