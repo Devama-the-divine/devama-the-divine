@@ -188,7 +188,7 @@ export default function OrderTracker() {
           </Link>
         </div>
 
-        <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+        <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
       </div>
     );
   }
