@@ -11,6 +11,7 @@ import {
 } from "@/lib/description";
 import { useCart } from "@/components/cart-provider";
 import { useWishlist, toWishlistItem } from "@/components/wishlist-provider";
+import DeliveryCheck from "@/components/pdp/delivery-check";
 
 export default function ProductHero({ product }: { product: ProductFull }) {
   const images =
@@ -348,6 +349,9 @@ export default function ProductHero({ product }: { product: ProductFull }) {
             Lab-certified purity
           </span>
         </div>
+
+        {/* Compact Delivery Check */}
+        <DeliveryCheck />
       </div>
     </div>
   );

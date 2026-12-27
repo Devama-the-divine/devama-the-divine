@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Reveal from "@/components/reveal";
 import ProductHero from "@/components/pdp/product-hero";
 import ProductDescription from "@/components/pdp/product-description";
-import DeliveryCheck from "@/components/pdp/delivery-check";
 import ProductCard from "@/components/product-card";
 import { InfoIcon } from "@/components/pdp/info-icon";
 import { getProduct, getProducts, type ProductFull } from "@/lib/shopify";
@@ -135,10 +134,6 @@ export default async function ProductPage({
 
           {/* Product */}
           <ProductHero product={product} />
-
-          <div className="mt-8 max-w-2xl lg:ml-auto">
-            <DeliveryCheck />
-          </div>
 
           {/* Product Details — neatly formatted, emoji-free description */}
           {descriptionBlocks.length > 0 && (
