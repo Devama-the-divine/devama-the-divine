@@ -41,10 +41,13 @@ export async function POST(req: Request) {
       : undefined;
   const text = typeof body.text === "string" ? body.text.trim().slice(0, 1200) : "";
   const rawRating = Number(body.rating);
-  const rating =
-    Number.isFinite(rawRating) && rawRating >= 1 && rawRating <= 5
-      ? Math.round(rawRating)
-      : 5;
+  if (!Number.isFinite(rawRating) || rawRating < 1 || rawRating > 5) {
+    return NextResponse.json(
+      { error: "Please select a star rating between 1 and 5." },
+      { status: 400 }
+    );
+  }
+  const rating = Math.round(rawRating);
 
   if (!productHandle) {
     return NextResponse.json(

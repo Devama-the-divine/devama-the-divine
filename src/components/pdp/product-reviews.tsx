@@ -57,7 +57,7 @@ export default function ProductReviews({
 
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -110,6 +110,10 @@ export default function ProductReviews({
     e.preventDefault();
     const trimmedName = name.trim();
     const trimmedText = text.trim();
+    if (rating < 1) {
+      setError("Please select a star rating.");
+      return;
+    }
     if (!trimmedName || trimmedText.length < 10) {
       setError("Please add your name and a short review (at least 10 characters).");
       return;
@@ -164,7 +168,7 @@ export default function ProductReviews({
 
       setName("");
       setCity("");
-      setRating(5);
+      setRating(0);
       setText("");
       setShowForm(false);
       setTimeout(() => setSubmittedMsg(null), 3500);
