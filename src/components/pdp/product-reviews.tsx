@@ -10,6 +10,7 @@ type ReviewEntry = {
   text: string;
   city?: string;
   isUserAdded?: boolean;
+  source?: "shopify" | "local" | "sample";
 };
 
 const SAMPLE_REVIEWS: ReviewEntry[] = [
@@ -18,6 +19,7 @@ const SAMPLE_REVIEWS: ReviewEntry[] = [
     name: "Ananya Sharma",
     city: "Jaipur",
     rating: 5,
+    source: "sample",
     text: "I ordered this for my morning sadhana and the energy feels genuinely calming. The packaging was neat, the piece matched the photos closely, and having clear ritual guidance inside made it very easy to begin.",
   },
   {
@@ -25,6 +27,7 @@ const SAMPLE_REVIEWS: ReviewEntry[] = [
     name: "Rohan Verma",
     city: "Pune",
     rating: 5,
+    source: "sample",
     text: "What stood out most was the finish and authenticity details. Everything arrived safely wrapped with care instructions, and it has become a simple, grounding part of my daily routine.",
   },
   {
@@ -32,6 +35,7 @@ const SAMPLE_REVIEWS: ReviewEntry[] = [
     name: "Meera Nair",
     city: "Kochi",
     rating: 5,
+    source: "sample",
     text: "Ordered as a gift for my parents' pooja room and they truly loved it. Delivery was smooth and the quality feels thoughtful and honest for the price. Would definitely order again from Devama The Divine.",
   },
   {
@@ -39,6 +43,7 @@ const SAMPLE_REVIEWS: ReviewEntry[] = [
     name: "Siddharth Kulkarni",
     city: "Bengaluru",
     rating: 4,
+    source: "sample",
     text: "Clean presentation, genuine feel, and clear product information before buying. It looks even better in person and fits naturally into my meditation corner.",
   },
 ];
@@ -54,6 +59,7 @@ export default function ProductReviews({
   productHandle: string;
   productTitle: string;
 }) {
+  const [remoteReviews, setRemoteReviews] = useState<ReviewEntry[]>([]);
   const [userReviews, setUserReviews] = useState<ReviewEntry[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showForm, setShowForm] = useState(false);
@@ -63,7 +69,8 @@ export default function ProductReviews({
   const [rating, setRating] = useState(5);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -75,12 +82,36 @@ export default function ProductReviews({
     } catch {
       // ignore storage errors
     }
+
+    let cancelled = false;
+    fetch(`/api/reviews?handle=${encodeURIComponent(productHandle)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && Array.isArray(data.reviews)) {
+          setRemoteReviews(data.reviews);
+        }
+      })
+      .catch(() => {
+        // stay on local + sample reviews
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [productHandle]);
 
-  const allReviews = useMemo(
-    () => [...userReviews, ...SAMPLE_REVIEWS],
-    [userReviews]
-  );
+  const allReviews = useMemo(() => {
+    const merged = [...userReviews, ...remoteReviews];
+    const seen = new Set<string>();
+    const unique: ReviewEntry[] = [];
+    for (const r of merged) {
+      if (!seen.has(r.id)) {
+        seen.add(r.id);
+        unique.push(r);
+      }
+    }
+    return unique.length > 0 ? [...unique, ...SAMPLE_REVIEWS] : SAMPLE_REVIEWS;
+  }, [userReviews, remoteReviews]);
 
   const current = allReviews[activeIndex % allReviews.length] ?? SAMPLE_REVIEWS[0];
   const cleanTitle = stripEmojis(productTitle);
@@ -90,7 +121,7 @@ export default function ProductReviews({
   const goNext = () =>
     setActiveIndex((i) => (i + 1) % allReviews.length);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = name.trim();
     const trimmedText = text.trim();
@@ -99,31 +130,64 @@ export default function ProductReviews({
       return;
     }
 
-    const entry: ReviewEntry = {
-      id: `user-${Date.now()}`,
-      name: trimmedName,
-      city: city.trim() || undefined,
-      rating,
-      text: trimmedText,
-      isUserAdded: true,
-    };
-
-    const next = [entry, ...userReviews];
-    setUserReviews(next);
-    setActiveIndex(0);
-    setName("");
-    setCity("");
-    setRating(5);
-    setText("");
+    setSubmitting(true);
     setError(null);
-    setShowForm(false);
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
 
     try {
-      window.localStorage.setItem(storageKey(productHandle), JSON.stringify(next));
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productHandle,
+          name: trimmedName,
+          city: city.trim() || undefined,
+          rating,
+          text: trimmedText,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error ?? "Could not save review.");
+        setSubmitting(false);
+        return;
+      }
+
+      const saved: ReviewEntry = data.review ?? {
+        id: `local-${Date.now()}`,
+        name: trimmedName,
+        city: city.trim() || undefined,
+        rating,
+        text: trimmedText,
+        isUserAdded: true,
+        source: "local",
+      };
+
+      if (data.mode === "shopify") {
+        setRemoteReviews((prev) => [saved, ...prev]);
+        setSubmittedMsg("Thank you — your review is saved.");
+      } else {
+        const next = [saved, ...userReviews];
+        setUserReviews(next);
+        try {
+          window.localStorage.setItem(storageKey(productHandle), JSON.stringify(next));
+        } catch {
+          // ignore storage errors
+        }
+        setSubmittedMsg("Thank you — your review has been added.");
+      }
+
+      setActiveIndex(0);
+      setName("");
+      setCity("");
+      setRating(5);
+      setText("");
+      setShowForm(false);
+      setTimeout(() => setSubmittedMsg(null), 3500);
     } catch {
-      // ignore storage errors
+      setError("Network error — please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -158,7 +222,11 @@ export default function ProductReviews({
                 Customer Review
               </p>
               <span className="rounded-full bg-gold/20 px-2.5 py-0.5 text-[10px] font-semibold text-maroon">
-                {current.isUserAdded ? "Just added" : "Sample review"}
+                {current.source === "shopify"
+                  ? "Verified review"
+                  : current.isUserAdded
+                  ? "Just added"
+                  : "Sample review"}
               </span>
             </div>
 
@@ -262,9 +330,9 @@ export default function ProductReviews({
             </button>
           </div>
 
-          {submitted && (
+          {submittedMsg && (
             <p className="text-xs font-medium text-maroon">
-              Thank you — your review has been added.
+              {submittedMsg}
             </p>
           )}
 
@@ -342,9 +410,10 @@ export default function ProductReviews({
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-maroon px-5 py-2 text-xs font-semibold text-cream transition-colors hover:bg-maroon-deep"
+                  disabled={submitting}
+                  className="rounded-full bg-maroon px-5 py-2 text-xs font-semibold text-cream transition-colors hover:bg-maroon-deep disabled:opacity-60"
                 >
-                  Post review
+                  {submitting ? "Posting…" : "Post review"}
                 </button>
               </div>
             </form>
