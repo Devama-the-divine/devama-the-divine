@@ -1,4 +1,7 @@
 import Hero from "@/components/hero";
+import TopTen from "@/components/top-ten";
+import FeaturedReleases from "@/components/featured-releases";
+import CraftFeature from "@/components/craft-feature";
 import UspStrip from "@/components/usp-strip";
 import PromoBanner from "@/components/promo-banner";
 import CollectionCards from "@/components/collection-cards";
@@ -27,6 +30,9 @@ export default async function Home() {
   return (
     <main className="overflow-x-clip">
       <Hero initialImage={sectionImages.hero} />
+      <TopTen products={products} />
+      <FeaturedReleases products={products} />
+      <CraftFeature image={sectionImages.informed} />
       <UspStrip />
       <PromoBanner />
       <CollectionCards collections={collections} />

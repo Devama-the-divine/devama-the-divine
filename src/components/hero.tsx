@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import ChunkedVideo from "./chunked-video";
 
 interface HeroSlide {
   num: string;
@@ -102,13 +101,9 @@ export default function Hero({ initialImage }: HeroProps) {
 
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [isVideoMode, setIsVideoMode] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
-
   const slide = slides[active];
 
   useEffect(() => {
-    if (isVideoMode) return;
     setProgress(0);
     const start = performance.now();
 
@@ -124,44 +119,30 @@ export default function Hero({ initialImage }: HeroProps) {
 
     let rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active, isVideoMode, slides.length]);
+  }, [active, slides.length]);
 
   return (
     <section className="relative h-[calc(100svh-32px)] min-h-[620px] max-h-[980px] w-full overflow-hidden bg-coal text-white">
       {/* ── Full-bleed Background Media ── */}
-      {isVideoMode ? (
-        <div className="absolute inset-0">
-          <ChunkedVideo
-            src="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-            poster={slide.image}
-            autoPlay
-            muted={isMuted}
-            loop
-            controls={false}
-            className="h-full w-full object-cover"
+      {slides.map((s, idx) => (
+        <div
+          key={s.num}
+          className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+            idx === active ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <Image
+            src={s.image}
+            alt={s.productName}
+            fill
+            priority={idx === 0}
+            sizes="100vw"
+            className={`object-cover object-center ${
+              idx === active ? "kenburns" : ""
+            }`}
           />
         </div>
-      ) : (
-        slides.map((s, idx) => (
-          <div
-            key={s.num}
-            className={`absolute inset-0 transition-opacity duration-700 ease-out ${
-              idx === active ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-          >
-            <Image
-              src={s.image}
-              alt={s.productName}
-              fill
-              priority={idx === 0}
-              sizes="100vw"
-              className={`object-cover object-center ${
-                idx === active ? "kenburns" : ""
-              }`}
-            />
-          </div>
-        ))
-      )}
+      ))}
 
       {/* Subtle cinematic scrims for clean readability */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/35" />
@@ -210,25 +191,11 @@ export default function Hero({ initialImage }: HeroProps) {
 
         {/* Bottom-Left Hero Display Title + Subtitle */}
         <div className="mb-7 max-w-3xl sm:mb-8">
-          <div className="flex items-center gap-2.5">
-            <span
-              className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide ${slide.badgeClass}`}
-            >
-              {slide.badge}
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsVideoMode((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1 text-[10px] font-medium tracking-wide text-white/90 backdrop-blur-md transition-colors hover:bg-white/20"
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isVideoMode ? "bg-gold animate-pulse" : "bg-white/70"
-                }`}
-              />
-              {isVideoMode ? "Playing Ad · Photo" : "Watch Hero Ad"}
-            </button>
-          </div>
+          <span
+            className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide ${slide.badgeClass}`}
+          >
+            {slide.badge}
+          </span>
 
           <h1
             key={slide.title}
@@ -269,7 +236,6 @@ export default function Hero({ initialImage }: HeroProps) {
                   key={s.num}
                   type="button"
                   onClick={() => {
-                    setIsVideoMode(false);
                     setActive(idx);
                     setProgress(0);
                   }}
@@ -288,9 +254,7 @@ export default function Hero({ initialImage }: HeroProps) {
                       className="h-full bg-white transition-[width] duration-75 ease-linear"
                       style={{
                         width: isCurrent
-                          ? isVideoMode
-                            ? "100%"
-                            : `${progress}%`
+                          ? `${progress}%`
                           : isPast
                           ? "100%"
                           : "0%",
@@ -301,18 +265,6 @@ export default function Hero({ initialImage }: HeroProps) {
               );
             })}
           </div>
-
-          {/* Audio/Video mute indicator (subtle bars matching reference corner) */}
-          {isVideoMode && (
-            <button
-              type="button"
-              onClick={() => setIsMuted((m) => !m)}
-              aria-label={isMuted ? "Unmute video" : "Mute video"}
-              className="mb-[-2px] flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/40 text-xs text-white backdrop-blur-md hover:bg-white/20"
-            >
-              {isMuted ? "🔇" : "🔊"}
-            </button>
-          )}
         </div>
       </div>
 
