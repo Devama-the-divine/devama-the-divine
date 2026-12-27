@@ -1,16 +1,15 @@
 import Reveal from "@/components/reveal";
 import ProductCard from "@/components/product-card";
 import CartContents from "@/components/cart/cart-contents";
+import CartSubtitle from "@/components/cart/cart-subtitle";
 import { getDemoCart } from "@/lib/demo-cart";
-import { getProducts } from "@/lib/shopify";
+import { getProducts, isShopifyConfigured } from "@/lib/shopify";
 
 export const metadata = { title: "Cart — Devama The Divine" };
 
 export default async function CartPage() {
-  const basket = getDemoCart();
-  const suggestions = (await getProducts())
-    .filter((p) => !basket.some((item) => item.handle === p.handle))
-    .slice(0, 3);
+  const initialItems = isShopifyConfigured() ? [] : getDemoCart();
+  const suggestions = (await getProducts()).slice(0, 3);
 
   return (
     <main className="bg-cream">
@@ -27,14 +26,11 @@ export default async function CartPage() {
           <h1 className="mt-3 font-serif text-4xl font-medium leading-[1.08] text-ink sm:text-6xl">
             Your sacred essentials
           </h1>
-          <p className="mt-3 max-w-lg text-sm font-light text-clay">
-            Review your pieces before the next step. Your basket contains{" "}
-            {basket.length} items, one of each.
-          </p>
+          <CartSubtitle />
         </Reveal>
 
         {/* Interactive basket + summary */}
-        <CartContents initialItems={basket} />
+        <CartContents initialItems={initialItems} />
 
         {/* You may also wish to explore */}
         <Reveal className="mt-16">
