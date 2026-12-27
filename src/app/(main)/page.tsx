@@ -30,8 +30,10 @@ export default async function Home() {
       <BrowseCategories collections={collections} />
       <ClassicStyles products={products} lifestyleImage={sectionImages.everyday} />
       <InTheWild collections={collections} />
-      <CommunityBanner image={sectionImages.hero} />
-      <SelectedCollections collections={collections} products={products} />
+      <div className="relative">
+        <CommunityBanner image={sectionImages.hero} />
+        <SelectedCollections collections={collections} products={products} />
+      </div>
       <Testimonials reviews={reviews} />
       <FaqSection faqs={faqs} />
     </main>
