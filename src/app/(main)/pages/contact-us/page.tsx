@@ -1,128 +1,149 @@
-import Reveal from "@/components/reveal";
+import Image from "next/image";
+import Link from "next/link";
 import ContactForm from "@/components/contact/contact-form";
-import { IconArrowUpRight, IconBox } from "@/components/icons";
 
-export const metadata = { title: "Contact us — Devama The Divine" };
+export const metadata = { title: "Contact Us — Devama The Divine" };
 
 export default function ContactUsPage() {
   return (
-    <main className="bg-cream">
-      <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="text-[11px] text-clay sm:text-xs">
-          <a href="/" className="hover:text-maroon">Home</a>
-          <span className="px-1.5">/</span>
-          <span className="text-ink/70">Contact and customer support</span>
-        </nav>
+    <main className="min-h-screen bg-cream">
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+        {/* Top Badge */}
+        <span className="inline-block rounded-full bg-sand px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/80">
+          Support
+        </span>
 
-        <Reveal>
-          <p className="eyebrow mt-4 text-terracotta">
-            Contact and customer support
-          </p>
-          <h1 className="mt-3 font-serif text-4xl font-medium leading-[1.08] text-ink sm:text-6xl">
-            Let&rsquo;s find a little clarity
+        {/* Split Heading Row */}
+        <header className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <h1 className="font-sans text-4xl font-semibold tracking-[-0.04em] text-ink sm:text-6xl">
+            Contact Us
           </h1>
-          <p className="mt-3 max-w-lg text-sm font-light text-clay">
-            Ask about a product, its details or your order — we&rsquo;ll point
-            you to the right information.
+          <p className="max-w-xs text-xs leading-relaxed text-clay sm:text-right sm:text-[13px]">
+            Ask about an order, authenticity certificate, or ritual guidance and
+            we&rsquo;ll reply within 24 hours.
           </p>
-        </Reveal>
+        </header>
 
-        <div className="mt-9 grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12">
-          {/* Form */}
-          <Reveal>
-            <ContactForm />
-          </Reveal>
+        {/* Main 2-Column Row: Form + Vertical Visual Card */}
+        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[1.65fr_1fr] lg:items-stretch">
+          <ContactForm />
 
-          {/* Side panel */}
-          <div className="space-y-5">
-            <Reveal delay={90}>
-              <section className="rounded-2xl border border-line bg-cream-card p-6 sm:p-8">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15">
-                    <IconBox className="h-5 w-5 text-maroon-deep" />
-                  </span>
-                  <h2 className="font-serif text-3xl font-medium text-ink">
-                    For order questions
-                  </h2>
-                </div>
-                <p className="mt-4 text-sm font-light leading-relaxed text-clay">
-                  The quickest way to understand a delivery is to check the
-                  latest status yourself, with your order reference.
-                </p>
-                <div className="mt-5 space-y-3">
-                  <a
-                    href="/track-your-order"
-                    className="btn-sheen inline-flex w-full items-center justify-center gap-2.5 rounded-lg bg-ochre px-5 py-3 text-sm font-semibold text-maroon-dark transition-colors hover:bg-gold-deep"
-                  >
-                    Track Your Order
-                    <span aria-hidden className="transition-transform">→</span>
-                  </a>
-                  <a
-                    href="/account/orders"
-                    className="group inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-ink/30 px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-maroon hover:text-maroon"
-                  >
-                    View my orders
-                    <IconArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
-                </div>
-              </section>
-            </Reveal>
-
-            <Reveal delay={150}>
-              <section className="rounded-2xl border border-line bg-cream-card p-6 sm:p-8">
-                <h2 className="font-serif text-3xl font-medium text-ink sm:text-4xl">
-                  Before you ask
-                </h2>
-                <p className="mt-4 text-sm font-light leading-relaxed text-clay">
-                  Many answers are already written down — material details,
-                  care guidance and policy information.
-                </p>
-                <div className="mt-5 space-y-3 text-sm font-medium">
-                  <a
-                    href="/faq"
-                    className="group flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-clay transition-colors hover:border-maroon/50 hover:text-maroon"
-                  >
-                    Read Help / FAQ
-                    <IconArrowUpRight className="h-4 w-4 text-terracotta transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
-                  <a
-                    href="/pages/shopping-information"
-                    className="group flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-clay transition-colors hover:border-maroon/50 hover:text-maroon"
-                  >
-                    Shipping &amp; refund information
-                    <IconArrowUpRight className="h-4 w-4 text-terracotta transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
-                </div>
-              </section>
-            </Reveal>
-
-            <Reveal delay={210}>
-              <div className="rounded-xl bg-gold/10 p-4 sm:p-5">
-                <p className="flex items-start gap-2 text-[13px] font-semibold text-maroon-deep sm:text-sm">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                    className="mt-0.5 h-4 w-4 shrink-0 text-maroon-deep"
-                    aria-hidden
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 8h.01M12 11v5" />
-                  </svg>
-                  Published support channels
-                </p>
-                <p className="mt-1 pl-6 text-xs leading-relaxed text-clay sm:text-[13px]">
-                  Only the contact channels published on the live store are
-                  official. This page is a form-design preview; it does not
-                  receive or answer enquiries.
-                </p>
-              </div>
-            </Reveal>
+          <div className="relative min-h-[320px] overflow-hidden rounded-3xl bg-[#2a1d1a] shadow-[0_12px_34px_-18px_rgba(22,18,16,0.28)]">
+            <Image
+              src="/craft-ganesha-yantra.jpg"
+              alt="Devama The Divine sacred craft"
+              fill
+              sizes="(max-width: 1024px) 100vw, 38vw"
+              className="object-cover object-center"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-coal/45 via-transparent to-coal/15" />
+            <span className="absolute right-4 top-4 rounded-full border border-white/40 bg-white/15 px-3.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+              Sacred Guidance
+            </span>
           </div>
         </div>
+
+        {/* 3-Column Icon Contact Info Strip */}
+        <section className="mt-16 grid grid-cols-1 gap-10 border-t border-line/70 pt-14 text-center sm:grid-cols-3">
+          <div className="flex flex-col items-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-ink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.77.63 2.61a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.84.3 1.71.51 2.61.63A2 2 0 0 1 22 16.92z" />
+              </svg>
+            </span>
+            <h2 className="mt-4 text-sm font-semibold text-ink">
+              Call &amp; WhatsApp
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-clay">
+              Reach us via the official channels
+              <br />
+              listed on devamathedivine.com
+            </p>
+          </div>
+
+          <div className="flex flex-col items-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-ink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </span>
+            <h2 className="mt-4 text-sm font-semibold text-ink">
+              Working Hours
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-clay">
+              Mon – Sat: 10:00 AM – 7:00 PM
+              <br />
+              Sunday: Closed
+            </p>
+          </div>
+
+          <div className="flex flex-col items-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-ink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" />
+              </svg>
+            </span>
+            <h2 className="mt-4 text-sm font-semibold text-ink">Write to Us</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-clay">
+              support@devamathedivine.com
+              <br />
+              Replies within 24 hours
+            </p>
+          </div>
+        </section>
+
+        {/* Bottom Discovery Banner Card */}
+        <section className="mt-16 grid grid-cols-1 items-center gap-6 overflow-hidden rounded-3xl border border-line/80 bg-white p-6 shadow-[0_8px_28px_-18px_rgba(22,18,16,0.12)] sm:p-10 lg:grid-cols-[1fr_1.1fr]">
+          <div>
+            <span className="inline-block rounded-full bg-sand px-3 py-1 text-[10px] font-semibold text-ink/80">
+              Explore
+            </span>
+            <h2 className="mt-4 font-sans text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-4xl">
+              Discover your next sacred essential
+            </h2>
+            <p className="mt-3 max-w-sm text-xs leading-relaxed text-clay sm:text-sm">
+              Browse certified Rudraksha, Karungali malas, bracelets, and
+              energised potalis crafted for everyday practice.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <Link
+                href="/collections/all"
+                className="rounded-full bg-coal px-6 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-maroon"
+              >
+                Shop catalog
+              </Link>
+              <Link
+                href="/track-your-order"
+                className="rounded-full border border-line px-5 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-maroon hover:text-maroon"
+              >
+                Track order
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+              <Image
+                src="/login-bg-hd-notext.jpg"
+                alt="Sacred altar essentials"
+                fill
+                sizes="(max-width: 1024px) 45vw, 24vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+              <Image
+                src="/login-scene-left.jpg"
+                alt="Devama The Divine ritual practice"
+                fill
+                sizes="(max-width: 1024px) 45vw, 24vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );
