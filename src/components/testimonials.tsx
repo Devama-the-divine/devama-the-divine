@@ -1,37 +1,97 @@
-import Reveal from "./reveal";
-import { IconQuote, IconSparkle } from "./icons";
+"use client";
+
+import { useState } from "react";
 import type { Review } from "@/lib/types";
 
+const BACKDROPS = [
+  "bg-gradient-to-br from-[#c85a17] via-[#9e3510] to-[#4a1808]",
+  "bg-gradient-to-br from-[#1f1c19] via-[#0e0c0a] to-[#2c2520]",
+  "bg-gradient-to-br from-[#5a1e19] via-[#3d120f] to-[#1c0907]",
+  "bg-gradient-to-br from-[#c8a26a] via-[#9a7542] to-[#563d1e]",
+  "bg-gradient-to-br from-[#8b7355] via-[#655039] to-[#2d2319]",
+];
+
 export default function Testimonials({ reviews }: { reviews: Review[] }) {
+  // Ensure we always have 5 cards in the fanned stack for balanced symmetry
+  const base = reviews.length >= 5
+    ? reviews.slice(0, 5)
+    : [
+        ...reviews,
+        ...reviews,
+        ...reviews,
+      ].slice(0, 5);
+
+  const [active, setActive] = useState(2);
+
+  if (base.length === 0) return null;
 
   return (
-    <section className="bg-cream pb-16 sm:pb-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <p className="eyebrow text-terracotta">Voices from your stories</p>
-          <h2 className="mt-3 max-w-xl font-serif text-4xl font-medium leading-tight text-ink sm:text-5xl">
-            Every sacred journey has a story
-          </h2>
-          <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/50 bg-gold/10 px-4 py-2 text-xs text-maroon-deep">
-            <IconSparkle className="h-4 w-4 text-gold-deep" />
-            Sample reviews — replaced with customer feedback before launch
-          </div>
-        </Reveal>
+    <section className="w-full overflow-hidden bg-sand pt-16 pb-10 text-ink sm:pt-24 sm:pb-14">
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        {/* Fanned 5-card depth showcase */}
+        <div className="relative mx-auto flex h-[310px] items-center justify-center sm:h-[360px]">
+          {base.map((review, idx) => {
+            // Circular signed distance from active (-2..+2)
+            let offset = idx - active;
+            if (offset > 2) offset -= base.length;
+            if (offset < -2) offset += base.length;
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {reviews.map((review, i) => (
-            <Reveal key={review.title} delay={i * 120} className="h-full">
-              <figure className="flex h-full flex-col rounded-2xl bg-[#fdf9ef] p-7 shadow-[0_1px_2px_rgba(54,34,23,0.06)] ring-1 ring-line/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(54,34,23,0.3)]">
-                <IconQuote className="h-6 w-6 text-gold/80" />
-                <p className="eyebrow mt-5 text-fog">Illustrative review</p>
-                <blockquote className="mt-2 font-serif text-xl font-semibold leading-snug text-ink">
-                  {review.title}
-                </blockquote>
-                <p className="mt-3 text-sm font-light leading-relaxed text-clay">
-                  “{review.quote}”
-                </p>
-              </figure>
-            </Reveal>
+            const abs = Math.abs(offset);
+            const scale = offset === 0 ? 1 : abs === 1 ? 0.88 : 0.76;
+            const translateX = offset * 175;
+            const zIndex = 30 - abs * 10;
+            const opacity = offset === 0 ? 1 : abs === 1 ? 0.92 : 0.78;
+            const backdrop = BACKDROPS[idx % BACKDROPS.length];
+
+            return (
+              <button
+                key={`${review.title}-${idx}`}
+                type="button"
+                onClick={() => setActive(idx)}
+                aria-label={`Read review: ${review.title}`}
+                style={{
+                  transform: `translateX(${translateX}px) scale(${scale})`,
+                  zIndex,
+                  opacity,
+                }}
+                className={`absolute flex h-[280px] w-[260px] flex-col justify-center rounded-xl p-4 text-left shadow-[0_24px_50px_-20px_rgba(22,18,16,0.5)] transition-all duration-500 ease-out sm:h-[320px] sm:w-[300px] ${backdrop}`}
+              >
+                <div className="flex flex-col rounded-lg bg-cream-card p-5 text-ink shadow-md">
+                  <p className="text-[10px] font-medium text-clay">
+                    Devama The Divine
+                  </p>
+                  <blockquote className="mt-3 line-clamp-4 font-sans text-sm font-medium leading-snug text-ink sm:text-[15px]">
+                    “{review.quote}”
+                  </blockquote>
+                  <div className="mt-5 flex items-center gap-2">
+                    <span
+                      aria-label="5 out of 5 stars"
+                      className="text-[11px] tracking-[0.1em] text-ink"
+                    >
+                      ★★★★★
+                    </span>
+                    <span className="truncate text-[10px] font-medium text-clay">
+                      {review.title}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Subtle dots for mobile navigation */}
+        <div className="mt-6 flex items-center justify-center gap-2">
+          {base.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setActive(idx)}
+              aria-label={`Show review ${idx + 1}`}
+              className={`h-1.5 rounded-full transition-all ${
+                idx === active ? "w-6 bg-maroon" : "w-1.5 bg-ink/25 hover:bg-ink/50"
+              }`}
+            />
           ))}
         </div>
       </div>

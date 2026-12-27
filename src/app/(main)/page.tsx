@@ -6,14 +6,7 @@ import BrowseCategories from "@/components/browse-categories";
 import ClassicStyles from "@/components/classic-styles";
 import InTheWild from "@/components/in-the-wild";
 import CommunityBanner from "@/components/community-banner";
-import UspStrip from "@/components/usp-strip";
-import PromoBanner from "@/components/promo-banner";
-import CollectionCards from "@/components/collection-cards";
-import DevamaEdit from "@/components/devama-edit";
-import GiftBanner from "@/components/gift-banner";
-import EverydayRituals from "@/components/everyday-rituals";
-import InformedFaith from "@/components/informed-faith";
-import VideoStories from "@/components/video-stories";
+import SelectedCollections from "@/components/selected-collections";
 import Testimonials from "@/components/testimonials";
 import FaqSection from "@/components/faq-section";
 
@@ -27,9 +20,6 @@ export default async function Home() {
     getFaqs(),
     getSectionImages(),
   ]);
-  // The homepage edit grid shows a curated eight; the full catalogue
-  // (with pagination) lives on /collections/all.
-  const featuredProducts = products.slice(0, 8);
 
   return (
     <main className="overflow-x-clip">
@@ -41,14 +31,7 @@ export default async function Home() {
       <ClassicStyles products={products} lifestyleImage={sectionImages.everyday} />
       <InTheWild collections={collections} />
       <CommunityBanner image={sectionImages.hero} />
-      <UspStrip />
-      <PromoBanner />
-      <CollectionCards collections={collections} />
-      <DevamaEdit products={featuredProducts} />
-      <GiftBanner />
-      <EverydayRituals />
-      <InformedFaith />
-      <VideoStories />
+      <SelectedCollections collections={collections} products={products} />
       <Testimonials reviews={reviews} />
       <FaqSection faqs={faqs} />
     </main>

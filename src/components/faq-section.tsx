@@ -1,85 +1,67 @@
 "use client";
 
 import { useState } from "react";
-import Reveal from "./reveal";
-import { IconArrowRight, IconChevronDown } from "./icons";
 import type { FaqItem } from "@/lib/types";
 
 export default function FaqSection({ faqs }: { faqs: FaqItem[] }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="bg-cream pb-16 sm:pb-24">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:px-8">
-        {/* Intro column */}
-        <Reveal>
-          <div className="lg:sticky lg:top-32">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold-deep">
-              ✦
-            </span>
-            <h2 className="mt-5 font-serif text-4xl font-medium leading-[1.08] text-ink sm:text-6xl">
-              Thoughtful <br className="hidden sm:block" />
-              questions.
-            </h2>
-            <p className="mt-2 font-serif text-4xl font-medium italic text-clay">
-              Helpful answers.
-            </p>
-            <p className="mt-5 max-w-xs text-sm font-light leading-relaxed text-clay">
-              From choosing your first bead to caring for a favourite piece,
-              start here.
-            </p>
-            <a
-              href="/pages/contact-us"
-              className="group mt-7 inline-flex items-center gap-2.5 rounded-full border border-ink/25 px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-maroon hover:bg-maroon hover:text-cream"
-            >
-              Ask us a question
-              <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
-          </div>
-        </Reveal>
+    <section id="faq" className="w-full bg-sand py-16 text-ink sm:py-24">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        {/* Left Title Column */}
+        <div className="lg:col-span-4">
+          <h2 className="font-sans text-3xl font-normal leading-[1.08] tracking-[-0.03em] text-ink sm:text-4xl">
+            Frequently Asked
+            <br />
+            Questions
+          </h2>
+        </div>
 
-        {/* Accordion */}
-        <Reveal delay={120}>
-          <div className="divide-y divide-line border-y border-line">
-            {faqs.map((faq, i) => {
-              const isOpen = openIndex === i;
-              return (
-                <div key={faq.question}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenIndex(isOpen ? null : i)}
-                    aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-maroon"
-                  >
-                    <span className="text-sm font-medium text-ink sm:text-[15px]">
-                      {faq.question}
-                    </span>
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
-                        isOpen
-                          ? "rotate-180 border-maroon bg-maroon text-cream"
-                          : "border-line bg-cream-card text-clay"
-                      }`}
-                    >
-                      <IconChevronDown className="h-4 w-4" />
-                    </span>
-                  </button>
-                  <div
-                    className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                      isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        {/* Right Stacked Horizontal Ivory Accordion Bars */}
+        <div className="space-y-2.5 lg:col-span-8">
+          {faqs.map((faq, i) => {
+            const isOpen = openIndex === i;
+            return (
+              <div
+                key={faq.question}
+                className="overflow-hidden rounded-md border border-line/80 bg-cream-card transition-colors hover:bg-white"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(isOpen ? null : i)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-[18px]"
+                >
+                  <span className="text-[13px] font-medium text-ink sm:text-sm">
+                    {faq.question}
+                  </span>
+                  <svg
+                    viewBox="0 0 12 12"
+                    fill="currentColor"
+                    className={`h-2.5 w-2.5 shrink-0 text-ink/70 transition-transform duration-300 ${
+                      isOpen ? "rotate-180 text-maroon" : ""
                     }`}
+                    aria-hidden="true"
                   >
-                    <div className="overflow-hidden">
-                      <p className="pb-5 pr-10 text-sm font-light leading-relaxed text-clay">
-                        {faq.answer}
-                      </p>
-                    </div>
+                    <path d="M6 8.5L1.5 3.5h9L6 8.5z" />
+                  </svg>
+                </button>
+                <div
+                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="border-t border-line/60 px-5 py-4 text-[13px] font-light leading-relaxed text-clay sm:px-6">
+                      {faq.answer}
+                    </p>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </Reveal>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
