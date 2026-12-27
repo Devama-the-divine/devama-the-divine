@@ -1,14 +1,7 @@
 import Reveal from "@/components/reveal";
 import { IconArrowRight, IconSparkle } from "@/components/icons";
 
-export const metadata = { title: "Coming soon — Devama The Divine" };
-
-/**
- * Branded catch-all for routes that are part of the final store but are
- * not built yet (cart, account, contact, policies, …). Until those pages
- * are created, every dead link lands here instead of a raw 404.
- */
-export default function ComingSoonPage() {
+export default function NotFound() {
   return (
     <main className="bg-cream">
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
