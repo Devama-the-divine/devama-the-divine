@@ -159,24 +159,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     setError(null);
-    if (ssoEnabled) {
-      window.location.href = "/api/auth/logout";
-      return;
-    }
-    if (mode === "shopify") {
-      try {
-        await fetch("/api/auth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "logout" }),
-        });
-      } catch {}
-    }
     setUser(null);
     setOrders([]);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {}
+    if (ssoEnabled || mode === "shopify") {
+      window.location.href = "/api/auth/logout";
+      return;
+    }
   }, [mode, ssoEnabled]);
 
   const value = useMemo<AuthContextValue>(
