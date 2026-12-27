@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Reveal from "@/components/reveal";
 import ProductHero from "@/components/pdp/product-hero";
 import ProductDescription from "@/components/pdp/product-description";
+import ProductReviews from "@/components/pdp/product-reviews";
 import ProductCard from "@/components/product-card";
-import { InfoIcon } from "@/components/pdp/info-icon";
 import { getProduct, getProducts, type ProductFull } from "@/lib/shopify";
 import {
   getDescriptionSummary,
@@ -155,51 +155,12 @@ export default async function ProductPage({
             </Reveal>
           )}
 
-          {/* Honest feedback bar */}
+          {/* Customer Reviews */}
           <Reveal className="mt-12">
-            <div className="rounded-xl bg-gold/10 px-5 py-4 sm:px-6">
-              <p className="flex items-center gap-2 text-sm font-medium text-maroon-deep">
-                <InfoIcon className="h-4 w-4 text-gold-deep" />
-                A space for honest feedback
-              </p>
-              <p className="mt-1 text-xs text-clay">
-                Sample reviews — replaced with customer feedback before launch
-              </p>
-            </div>
-          </Reveal>
-
-          {/* Sample review */}
-          <Reveal className="mt-6">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[2fr_1fr]">
-              <div className="rounded-2xl border border-line bg-cream-card p-6 sm:p-8">
-                <h3 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">
-                  A simple piece for everyday practice
-                </h3>
-                <p className="mt-3 text-sm font-light leading-relaxed text-clay">
-                  “The material and bead-count information made it easier to
-                  understand the mala before choosing.”
-                </p>
-                <p className="mt-4 text-[11px] tracking-wide text-gold-deep">
-                  ILLUSTRATIVE REVIEW · {product.title} · Sample feedback
-                </p>
-              </div>
-              <div className="flex flex-col justify-center gap-3">
-                <a
-                  href="/reviews/write"
-                  className="flex items-center justify-center gap-2 rounded-lg border border-ink/30 px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-maroon hover:bg-maroon hover:text-cream"
-                >
-                  Write a review
-                  <span aria-hidden>→</span>
-                </a>
-                <a
-                  href="/products"
-                  className="group inline-flex items-center gap-1.5 justify-center text-xs font-medium text-clay underline-offset-2 hover:text-maroon hover:underline"
-                >
-                  Explore all reviews
-                  <span className="transition-transform group-hover:translate-x-0.5" aria-hidden>↗</span>
-                </a>
-              </div>
-            </div>
+            <ProductReviews
+              productHandle={product.handle}
+              productTitle={product.title}
+            />
           </Reveal>
 
           {/* Related products */}
