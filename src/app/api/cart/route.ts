@@ -131,7 +131,7 @@ export async function POST(request: Request) {
       snapshot = await cartLinesAdd(existing, [
         { variantId: body.variantId, quantity: body.quantity },
       ]);
-    } else if (body.action === "update" && body.lineId && body.quantity) {
+    } else if (body.action === "update" && body.lineId && typeof body.quantity === "number") {
       snapshot =
         body.quantity >= 1
           ? await cartLinesUpdate(existing, [

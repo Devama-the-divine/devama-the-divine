@@ -57,7 +57,8 @@ export function isShopifyConfigured(): boolean {
 
 export async function storefront<T>(
   query: string,
-  variables?: Record<string, unknown>
+  variables?: Record<string, unknown>,
+  options?: { noStore?: boolean }
 ): Promise<T> {
   const res = await fetch(
     `https://${process.env.SHOPIFY_STORE_DOMAIN}/api/${API_VERSION}/graphql.json`,
@@ -69,7 +70,9 @@ export async function storefront<T>(
           process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN as string,
       },
       body: JSON.stringify({ query, variables }),
-      next: { revalidate: 60 },
+      ...(options?.noStore
+        ? { cache: "no-store" as const }
+        : { next: { revalidate: 60 } }),
     }
   );
 

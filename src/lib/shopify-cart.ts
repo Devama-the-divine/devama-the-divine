@@ -150,7 +150,8 @@ export async function cartGet(cartId: string): Promise<CartSnapshot> {
       }
       ${CART_FRAGMENT}
     `,
-    { cartId }
+    { cartId },
+    { noStore: true }
   );
   return data.cart ? mapCart(data.cart) : EMPTY;
 }
@@ -170,7 +171,8 @@ export async function cartCreate(
       }
       ${CART_FRAGMENT}
     `,
-    { input: { lines } }
+    { input: { lines } },
+    { noStore: true }
   );
   if (data.cartCreate.userErrors.length || !data.cartCreate.cart) {
     throw new Error(
@@ -196,7 +198,8 @@ export async function cartLinesAdd(
       }
       ${CART_FRAGMENT}
     `,
-    { cartId, lines }
+    { cartId, lines },
+    { noStore: true }
   );
   if (data.cartLinesAdd.userErrors.length || !data.cartLinesAdd.cart) {
     throw new Error(
@@ -225,7 +228,8 @@ export async function cartLinesUpdate(
       }
       ${CART_FRAGMENT}
     `,
-    { cartId, lines }
+    { cartId, lines },
+    { noStore: true }
   );
   if (data.cartLinesUpdate.userErrors.length || !data.cartLinesUpdate.cart) {
     throw new Error(
@@ -254,7 +258,8 @@ export async function cartLinesRemove(
       }
       ${CART_FRAGMENT}
     `,
-    { cartId, lineIds }
+    { cartId, lineIds },
+    { noStore: true }
   );
   if (data.cartLinesRemove.userErrors.length || !data.cartLinesRemove.cart) {
     throw new Error(
