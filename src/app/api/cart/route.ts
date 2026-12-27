@@ -12,6 +12,10 @@ import {
   type CartSnapshot,
 } from "@/lib/shopify-cart";
 import { customerCookieName, shopifyCustomerGet } from "@/lib/shopify-auth";
+import {
+  CA_ACCESS_COOKIE,
+  fetchCustomerAccountProfile,
+} from "@/lib/shopify-customer-account";
 import { getDemoCart, demoSubtotal } from "@/lib/demo-cart";
 
 /**
@@ -116,20 +120,29 @@ export async function POST(request: Request) {
   try {
     const cookieStore = await cookies();
     const customerToken = cookieStore.get(customerCookieName())?.value;
+    const caToken = cookieStore.get(CA_ACCESS_COOKIE)?.value;
 
-    // Enforce login before any cart mutation in live Shopify mode.
-    if (!customerToken) {
+    // Enforce login (either SSO Customer Account API or Storefront customer token)
+    if (!customerToken && !caToken) {
       return NextResponse.json(
         { error: "Please sign in to add items to your cart." },
         { status: 401 }
       );
     }
 
-    const customer = await shopifyCustomerGet(customerToken).catch(() => null);
-    const buyerIdentity = {
-      customerAccessToken: customerToken,
-      ...(customer?.email ? { email: customer.email } : {}),
-    };
+    let buyerIdentity: { email?: string; customerAccessToken?: string } = {};
+    if (caToken) {
+      const profile = await fetchCustomerAccountProfile(caToken).catch(() => null);
+      if (profile?.user.email) {
+        buyerIdentity = { email: profile.user.email };
+      }
+    } else if (customerToken) {
+      const customer = await shopifyCustomerGet(customerToken).catch(() => null);
+      buyerIdentity = {
+        customerAccessToken: customerToken,
+        ...(customer?.email ? { email: customer.email } : {}),
+      };
+    }
 
     const name = cartCookieName();
     const existing = cookieStore.get(name)?.value;

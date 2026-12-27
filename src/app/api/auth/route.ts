@@ -8,6 +8,11 @@ import {
   shopifyCustomerLogin,
   shopifyCustomerLogout,
 } from "@/lib/shopify-auth";
+import {
+  CA_ACCESS_COOKIE,
+  fetchCustomerAccountProfile,
+  isCustomerAccountConfigured,
+} from "@/lib/shopify-customer-account";
 
 type AuthBody = {
   action: "login" | "signup" | "logout";
@@ -17,25 +22,49 @@ type AuthBody = {
 };
 
 export async function GET() {
+  const ssoEnabled = isCustomerAccountConfigured();
+
+  // Prefer Shopify Customer Account API SSO session when active
+  if (ssoEnabled) {
+    const cookieStore = await cookies();
+    const caToken = cookieStore.get(CA_ACCESS_COOKIE)?.value;
+    if (caToken) {
+      try {
+        const profile = await fetchCustomerAccountProfile(caToken);
+        if (profile) {
+          return NextResponse.json({
+            mode: "shopify",
+            ssoEnabled,
+            user: profile.user,
+            orders: profile.orders,
+          });
+        }
+      } catch {
+        cookieStore.delete(CA_ACCESS_COOKIE);
+      }
+    }
+  }
+
   if (!isShopifyConfigured()) {
-    return NextResponse.json({ mode: "demo", user: null, orders: [] });
+    return NextResponse.json({ mode: "demo", ssoEnabled, user: null, orders: [] });
   }
 
   const cookieStore = await cookies();
   const token = cookieStore.get(customerCookieName())?.value;
 
   if (!token) {
-    return NextResponse.json({ mode: "shopify", user: null, orders: [] });
+    return NextResponse.json({ mode: "shopify", ssoEnabled, user: null, orders: [] });
   }
 
   try {
     const customer = await shopifyCustomerGet(token);
     if (!customer) {
       cookieStore.delete(customerCookieName());
-      return NextResponse.json({ mode: "shopify", user: null, orders: [] });
+      return NextResponse.json({ mode: "shopify", ssoEnabled, user: null, orders: [] });
     }
     return NextResponse.json({
       mode: "shopify",
+      ssoEnabled,
       user: {
         id: customer.id,
         name: customer.name,
@@ -45,7 +74,7 @@ export async function GET() {
       orders: customer.orders,
     });
   } catch {
-    return NextResponse.json({ mode: "shopify", user: null, orders: [] });
+    return NextResponse.json({ mode: "shopify", ssoEnabled, user: null, orders: [] });
   }
 }
 
