@@ -52,7 +52,7 @@ export default function FeaturedReleases({ products }: { products: Product[] }) 
   if (items.length === 0) return null;
 
   return (
-    <section className="w-full bg-sand/75 text-ink border-b border-line">
+    <section className="w-full bg-sand text-ink border-b border-line">
       {/* ── "Featured in" dark rounded marquee strip ── */}
       <div className="px-4 pb-8 pt-4 sm:px-6 sm:pb-10 lg:px-8">
         <p className="mb-4 text-center text-xs font-medium tracking-tight text-ink/80">

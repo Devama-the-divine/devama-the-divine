@@ -43,7 +43,7 @@ export default function TopTen({ products }: { products: Product[] }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="w-full bg-sand/75 text-ink border-b border-line">
+    <section className="w-full bg-sand text-ink border-b border-line">
       {/* ── Top hairline bar: Title + flush square arrows ── */}
       <div className="flex h-12 items-center justify-between border-b border-line pl-5 sm:h-14 sm:pl-8">
         <h2 className="text-xs font-medium tracking-tight text-ink sm:text-[13px]">
@@ -108,7 +108,7 @@ export default function TopTen({ products }: { products: Product[] }) {
               {/* Giant oversized italic rank number behind product */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-2 top-0 select-none font-sans text-[170px] font-bold italic leading-[0.85] tracking-[-0.06em] text-white/85 sm:text-[195px] lg:text-[210px]"
+                className="pointer-events-none absolute left-2 top-0 select-none font-sans text-[170px] font-bold italic leading-[0.85] tracking-[-0.06em] text-white/95 sm:text-[195px] lg:text-[210px]"
               >
                 {rank}
               </span>

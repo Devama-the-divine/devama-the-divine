@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Brand palette */
-  --color-cream: #f7f1e4;
-  --color-cream-card: #fbf6ea;
-  --color-sand: #eee5d2;
-  --color-line: #e2d6bd;
+  /* Sacred Architectural Minimalism palette */
+  --color-cream: #efece6;       /* Warm Alabaster primary canvas */
+  --color-cream-card: #f8f6f1;  /* Soft Ivory card & button surface */
+  --color-sand: #e7e2d8;        /* Crisp architectural stone band */
+  --color-line: #d6d0c4;        /* 1px hairline grid divider */
 
-  --color-maroon: #5a1e19;
+  --color-maroon: #5a1e19;      /* Primary accent — used sparingly */
   --color-maroon-deep: #471510;
-  --color-maroon-dark: #3a110d;
+  --color-maroon-dark: #340f0b;
 
-  --color-espresso: #2a1c15;
-  --color-coal: #1c1310;
+  --color-espresso: #211a16;
+  --color-coal: #161210;        /* Obsidian dark bars & marquee */
 
-  --color-gold: #e2a83c;
-  --color-gold-deep: #c88626;
+  --color-gold: #d99d3e;        /* Temple gold micro-highlight */
+  --color-gold-deep: #c48424;
   --color-ochre: #d99d3e;
 
   --color-terracotta: #b4552d;
-  --color-ink: #362217;
-  --color-clay: #7a5c49;
-  --color-fog: #a08a76;
+  --color-ink: #1f1814;         /* High-contrast charcoal ink */
+  --color-clay: #6e6259;        /* Warm slate secondary text */
+  --color-fog: #9c9288;
 
   /* Fonts (wired from next/font in layout.tsx) */
   --font-sans: var(--font-poppins);

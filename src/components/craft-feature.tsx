@@ -49,7 +49,7 @@ const FEATURES = [
 
 export default function CraftFeature({ image }: { image: string }) {
   return (
-    <section className="w-full bg-sand/75 text-ink py-12 sm:py-16 lg:py-20 border-b border-line">
+    <section className="w-full bg-sand text-ink py-12 sm:py-16 lg:py-20 border-b border-line">
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
         {/* Left: Tall rounded editorial image */}
         <Reveal>
