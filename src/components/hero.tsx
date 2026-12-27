@@ -145,50 +145,11 @@ export default function Hero({ initialImage }: HeroProps) {
       ))}
 
       {/* Subtle cinematic scrims for clean readability */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/35" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/45 via-transparent to-black/50" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/30" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent" />
 
       {/* ── Overlay Content Container ── */}
       <div className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-5 pb-6 pt-24 sm:px-8 lg:px-10 lg:pb-7">
-        {/* Right-side Floating Product Spotlight Card (exact reference placement) */}
-        <aside className="hidden lg:block lg:absolute lg:right-10 lg:top-[22%] lg:w-[270px] xl:right-14 xl:w-[290px]">
-          <div className="flex items-start gap-3.5">
-            <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-semibold shadow-lg ${slide.accentBg} ${slide.accentText}`}
-            >
-              {slide.accentGlyph}
-            </div>
-            <div className="min-w-0 drop-shadow-[0_1px_10px_rgba(0,0,0,0.65)]">
-              <p className="text-[13px] font-semibold tracking-tight text-white">
-                {slide.productName}
-              </p>
-              <Link
-                href={slide.byHref}
-                className="block text-[11px] text-white/85 underline underline-offset-2 hover:text-gold"
-              >
-                {slide.byLabel}
-              </Link>
-              <p className="mt-0.5 text-[11px] font-medium text-white/90">
-                {slide.price}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 space-y-3 text-[12px] font-light leading-relaxed text-white/90 drop-shadow-[0_1px_10px_rgba(0,0,0,0.65)]">
-            <p>{slide.storyTop}</p>
-            <p>{slide.storyBottom}</p>
-          </div>
-
-          <div className="mt-5 flex items-center gap-2.5">
-            <Link
-              href={slide.ctaHref}
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-white/25 bg-white/25 px-6 text-[12px] font-medium text-white backdrop-blur-md transition-all hover:bg-white hover:text-coal"
-            >
-              {slide.ctaLabel}
-            </Link>
-          </div>
-        </aside>
-
         {/* Bottom-Left Hero Display Title + Subtitle */}
         <div className="mb-7 max-w-3xl sm:mb-8">
           <span
