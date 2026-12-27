@@ -32,12 +32,22 @@ function shortTitle(title: string): string {
 export default function HollisCatalog({
   products,
   initialQuery = "",
+  title = "Sacred Catalog",
+  subtitle = "Rudraksha, Karungali, bracelets, and consecrated potalis for daily practice — filtered by category, price, and availability.",
+  breadcrumb = "All Sacred Pieces",
+  initialCategory,
 }: {
   products: Product[];
   initialQuery?: string;
+  title?: string;
+  subtitle?: string;
+  breadcrumb?: string;
+  initialCategory?: string;
 }) {
   const cart = useCart();
-  const [selectedCats, setSelectedCats] = useState<string[]>([]);
+  const [selectedCats, setSelectedCats] = useState<string[]>(
+    initialCategory ? [initialCategory] : []
+  );
   const [selectedPrices, setSelectedPrices] = useState<string[]>([]);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>("featured");
@@ -164,16 +174,15 @@ export default function HollisCatalog({
               Shop
             </Link>
             <span className="px-1.5 text-clay/60">/</span>
-            <span className="text-ink/80">All Sacred Pieces</span>
+            <span className="text-ink/80">{breadcrumb}</span>
           </nav>
 
           <h1 className="mt-3 font-sans text-5xl font-medium tracking-[-0.04em] text-ink sm:text-6xl lg:text-7xl">
-            Sacred Catalog
+            {title}
           </h1>
 
           <p className="mt-3 max-w-md text-sm font-light leading-relaxed text-clay">
-            Rudraksha, Karungali, bracelets, and consecrated potalis for daily
-            practice — filtered by category, price, and availability.
+            {subtitle}
           </p>
         </div>
 
