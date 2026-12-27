@@ -69,8 +69,7 @@ export async function storefront<T>(
           process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN as string,
       },
       body: JSON.stringify({ query, variables }),
-      // cacheComponents is on: opt into static caching explicitly
-      cache: "force-cache",
+      next: { revalidate: 60 },
     }
   );
 
