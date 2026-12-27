@@ -31,8 +31,14 @@ export default function SelectedCollections({
   const items = collections.slice(0, 4);
 
   return (
-    <section className="relative z-20 -mt-12 w-full bg-gradient-to-b from-transparent via-coal/95 via-15% to-coal pt-20 pb-12 text-cream sm:-mt-20 sm:pt-28 sm:pb-16 lg:pb-20">
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
+    <section className="relative z-20 w-full bg-coal text-cream pb-12 sm:pb-16 lg:pb-20">
+      {/* Seamless upward gradient veil that overlaps the sticky Community Banner as you scroll */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-44 h-44 bg-gradient-to-b from-transparent via-coal/65 to-coal sm:-top-56 sm:h-56"
+      />
+
+      <div className="relative mx-auto max-w-[1600px] px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8">
         <Reveal>
           <h2 className="mb-5 text-xs font-medium tracking-tight text-cream/85 sm:text-[13px]">
             Selected Collections

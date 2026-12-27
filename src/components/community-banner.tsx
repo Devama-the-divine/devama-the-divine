@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function CommunityBanner({ image }: { image: string }) {
   return (
-    <section className="relative min-h-[540px] w-full overflow-hidden bg-coal text-white sm:min-h-[640px] lg:min-h-[720px]">
+    <section className="sticky top-0 z-10 min-h-[100svh] w-full overflow-hidden bg-coal text-white">
       {/* Full-bleed background photography */}
       <Image
         src={image}
@@ -18,7 +18,7 @@ export default function CommunityBanner({ image }: { image: string }) {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-b from-transparent via-coal/75 to-coal sm:h-72" />
 
       {/* Content */}
-      <div className="relative z-10 mx-auto flex min-h-[540px] max-w-[1600px] flex-col justify-between p-6 pb-20 sm:min-h-[640px] sm:p-10 sm:pb-28 lg:min-h-[720px] lg:p-12 lg:pb-32">
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-between p-6 pt-24 pb-16 sm:p-10 sm:pt-28 sm:pb-20 lg:p-12 lg:pt-28 lg:pb-24">
         {/* Top Row: Headline left + Floating mini product card right */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-xl">

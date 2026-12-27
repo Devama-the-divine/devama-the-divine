@@ -232,6 +232,7 @@ export default function Testimonials({
 const css = `
 .rd {
   position: relative;
+  z-index: 20;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
