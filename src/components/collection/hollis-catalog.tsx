@@ -193,7 +193,7 @@ export default function HollisCatalog({
                     alt={p.alt}
                     fill
                     sizes="128px"
-                    className="object-contain p-2"
+                    className="object-cover"
                   />
                 </div>
               ))}
@@ -209,7 +209,7 @@ export default function HollisCatalog({
                   alt={spotlight.alt}
                   fill
                   sizes="48px"
-                  className="object-contain p-1"
+                  className="object-cover"
                 />
               </div>
               <div className="min-w-0 flex-1">
@@ -424,14 +424,14 @@ export default function HollisCatalog({
                   >
                     <Link
                       href={`/products/${p.handle}`}
-                      className="relative aspect-[4/3.6] w-full overflow-hidden rounded-xl bg-sand/65"
+                      className="relative aspect-square w-full overflow-hidden rounded-xl bg-sand/65"
                     >
                       <Image
                         src={p.image}
                         alt={p.alt}
                         fill
                         sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 22vw"
-                        className="object-contain p-3 transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </Link>
 
