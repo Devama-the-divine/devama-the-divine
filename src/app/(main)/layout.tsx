@@ -1,6 +1,5 @@
 import AnnouncementBar from "@/components/announcement-bar";
 import SiteHeader from "@/components/site-header";
-import ContactCta from "@/components/contact-cta";
 import SiteFooter from "@/components/site-footer";
 
 /**
@@ -18,7 +17,6 @@ export default function MainLayout({
       <AnnouncementBar />
       <SiteHeader />
       {children}
-      <ContactCta />
       <SiteFooter
         instagram="https://www.instagram.com/devamathedivine"
         youtube="https://youtube.com/@devamathedivine8939"
