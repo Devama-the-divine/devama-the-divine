@@ -16,13 +16,9 @@ export async function generateStaticParams() {
   return products.map((p) => ({ handle: p.handle }));
 }
 
-// Blocking route: the PDP shell depends on `params` (product lookup).
-export const instant = false;
-
 const SITE_URL = "https://devamathedivine.com";
 
 async function cachedProductMetadata(handle: string): Promise<ProductFull | null> {
-  "use cache";
   return getProduct(handle);
 }
 
