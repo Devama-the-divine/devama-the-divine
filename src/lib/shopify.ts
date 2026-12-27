@@ -193,7 +193,7 @@ export async function getProducts(
     try {
       const data = await storefront<{
         products: { nodes: ShopifyProduct[] };
-      }>(PRODUCTS_QUERY, { first: 16 });
+      }>(PRODUCTS_QUERY, { first: 50 });
       const mapped = data.products.nodes.map(mapProduct).filter((p) => p.image);
       if (mapped.length) {
         if (slot === "everyday") {
