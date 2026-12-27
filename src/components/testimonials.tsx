@@ -221,7 +221,7 @@ export default function Testimonials({
       <div className="rd-stage">
         {column([0, 2, 4])}
         <div className="rd-product">
-          <Product src={productImage} />
+          <DrawnBead />
         </div>
         {column([1, 3, 5])}
       </div>
@@ -310,14 +310,14 @@ const css = `
 }
 .rd-bubble {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 14px;
   margin: 0;
-  padding: 16px 20px;
-  border: 1.5px solid rgba(217, 157, 62, 0.65);
-  border-radius: 22px;
+  padding: 16px 28px 16px 16px;
+  border: 2px solid rgba(217, 157, 62, 0.7);
+  border-radius: 999px;
   background: #f8f6f1;
-  box-shadow: 0 18px 36px -14px rgba(10, 6, 4, 0.5);
+  box-shadow: 0 14px 30px -10px rgba(10, 6, 4, 0.45);
   color: #1f1814;
   animation: rd-in 0.55s ease both;
 }
