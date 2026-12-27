@@ -11,6 +11,7 @@ import {
 } from "@/lib/description";
 import { useCart } from "@/components/cart-provider";
 import { useWishlist, toWishlistItem } from "@/components/wishlist-provider";
+import { IconHeart } from "@/components/icons";
 import DeliveryCheck from "@/components/pdp/delivery-check";
 
 export default function ProductHero({ product }: { product: ProductFull }) {
@@ -86,16 +87,7 @@ export default function ProductHero({ product }: { product: ProductFull }) {
                 : "border-white/40 bg-white/80 text-ink hover:bg-white"
             }`}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill={saved ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth={1.8}
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z" />
-            </svg>
+            <IconHeart className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />
           </button>
         </div>
 
@@ -169,45 +161,6 @@ export default function ProductHero({ product }: { product: ProductFull }) {
           <span className="inline-flex items-center rounded-full bg-gold/90 px-3 py-1 text-[11px] font-semibold text-maroon-dark">
             {savings > 0 ? `Save ${inr(savings)}` : "Free gift over ₹499"}
           </span>
-        </div>
-
-        {/* Authenticity Scale (editorial horizontal dot bar) */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-clay">
-              Authenticity:{" "}
-              <strong className="font-semibold text-ink">Lab-Certified</strong>
-            </span>
-            <a
-              href="#details"
-              className="font-medium text-clay underline underline-offset-2 hover:text-maroon"
-            >
-              How we verify
-            </a>
-          </div>
-
-          <div className="relative mt-2.5 flex h-5 items-center">
-            <div className="h-[2px] w-full rounded-full bg-line" />
-            <div className="absolute left-0 h-[2px] w-[78%] rounded-full bg-terracotta" />
-            {[0, 25, 50, 75, 100].map((pct) => (
-              <span
-                key={pct}
-                style={{ left: `${pct}%` }}
-                className={`absolute -translate-x-1/2 rounded-full ${
-                  pct === 75
-                    ? "h-4 w-4 border-[3px] border-terracotta bg-cream-card shadow-xs"
-                    : pct < 75
-                    ? "h-1.5 w-1.5 bg-terracotta"
-                    : "h-1.5 w-1.5 bg-line"
-                }`}
-              />
-            ))}
-          </div>
-
-          <div className="mt-1 flex items-center justify-between text-[10px] text-clay/80">
-            <span>Natural harvest</span>
-            <span>Mantra energised</span>
-          </div>
         </div>
 
         {/* 2-Card Pack Selector (One piece vs. Set of 2) */}
