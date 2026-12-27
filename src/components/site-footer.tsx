@@ -206,16 +206,16 @@ export default function SiteFooter({ instagram, youtube, pinterest }: Props) {
       </div>
 
       {/* ── Bottom Monumental Edge-to-Edge Wordmark ── */}
-      <div className="mx-auto mt-10 flex max-w-[1600px] items-baseline justify-between px-4 pb-0 sm:mt-16 sm:px-6 lg:px-8">
+      <div className="mx-auto mt-10 max-w-[1600px] px-4 pb-6 pt-4 sm:mt-14 sm:px-6 sm:pb-8 sm:pt-6 lg:px-8">
         <div
           aria-hidden="true"
-          className="flex w-full select-none items-center justify-between gap-4 overflow-hidden leading-[0.8]"
+          className="flex w-full select-none items-center justify-center gap-3 sm:gap-5"
         >
-          <span className="hidden shrink-0 font-serif text-[clamp(3.5rem,11vw,12rem)] font-bold text-white/95 sm:inline">
+          <span className="shrink-0 font-serif text-[clamp(2.1rem,6.5vw,6.8rem)] font-bold leading-normal text-gold">
             ॐ
           </span>
-          <span className="w-full truncate font-sans text-[clamp(2.8rem,12.2vw,13.5rem)] font-medium lowercase tracking-[-0.045em] text-white sm:text-right">
-            devama
+          <span className="whitespace-nowrap font-sans text-[clamp(1.75rem,7.8vw,8.6rem)] font-medium leading-none tracking-[-0.04em] text-white">
+            Devama The Divine
           </span>
         </div>
       </div>
