@@ -1,98 +1,175 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import type { Review } from "@/lib/types";
 
-const BACKDROPS = [
-  "bg-gradient-to-br from-[#c85a17] via-[#9e3510] to-[#4a1808]",
-  "bg-gradient-to-br from-[#1f1c19] via-[#0e0c0a] to-[#2c2520]",
-  "bg-gradient-to-br from-[#5a1e19] via-[#3d120f] to-[#1c0907]",
-  "bg-gradient-to-br from-[#c8a26a] via-[#9a7542] to-[#563d1e]",
-  "bg-gradient-to-br from-[#8b7355] via-[#655039] to-[#2d2319]",
+const RUDRAKSHA_IMG =
+  "https://devamathedivine.com/cdn/shop/files/3_1ca42fee-84ed-4fda-891d-9ff2d36fb6c2.png?v=1776102986&width=900";
+
+const BUBBLE_POSITIONS = [
+  "lg:left-[2%] lg:top-[8%] lg:w-[270px]",
+  "lg:right-[2%] lg:top-[4%] lg:w-[275px]",
+  "lg:left-[0%] lg:top-[44%] lg:w-[285px]",
+  "lg:right-[0%] lg:top-[40%] lg:w-[270px]",
+  "lg:left-[8%] lg:bottom-[6%] lg:w-[275px]",
+  "lg:right-[7%] lg:bottom-[8%] lg:w-[265px]",
 ];
 
-export default function Testimonials({ reviews }: { reviews: Review[] }) {
-  // Ensure we always have 5 cards in the fanned stack for balanced symmetry
-  const base = reviews.length >= 5
-    ? reviews.slice(0, 5)
-    : [
-        ...reviews,
-        ...reviews,
-        ...reviews,
-      ].slice(0, 5);
+const AVATAR_BG = [
+  "bg-maroon text-cream",
+  "bg-coal text-gold",
+  "bg-terracotta text-cream",
+  "bg-gold-deep text-maroon-dark",
+  "bg-espresso text-cream",
+  "bg-maroon-deep text-gold",
+];
 
-  const [active, setActive] = useState(2);
-
-  if (base.length === 0) return null;
+function ReviewBubble({
+  review,
+  idx,
+  className = "",
+}: {
+  review: Review;
+  idx: number;
+  className?: string;
+}) {
+  const initial = (review.title || "D").trim().charAt(0).toUpperCase();
+  const avatarStyle = AVATAR_BG[idx % AVATAR_BG.length];
 
   return (
-    <section className="w-full overflow-hidden bg-sand pt-16 pb-10 text-ink sm:pt-24 sm:pb-14">
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        {/* Fanned 5-card depth showcase */}
-        <div className="relative mx-auto flex h-[310px] items-center justify-center sm:h-[360px]">
-          {base.map((review, idx) => {
-            // Circular signed distance from active (-2..+2)
-            let offset = idx - active;
-            if (offset > 2) offset -= base.length;
-            if (offset < -2) offset += base.length;
+    <div
+      className={`rounded-2xl border-2 border-gold/65 bg-cream-card px-4 py-3.5 text-left text-ink shadow-[0_20px_44px_-14px_rgba(22,18,16,0.5)] transition-transform duration-300 hover:-translate-y-1 hover:border-gold ${className}`}
+    >
+      <div className="flex items-start gap-3">
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold shadow-xs ${avatarStyle}`}
+        >
+          {initial}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-[11px] font-semibold text-ink">
+              {review.title}
+            </span>
+            <span
+              aria-label="5 out of 5 stars"
+              className="text-[11px] leading-none tracking-[0.08em] text-gold-deep"
+            >
+              ★★★★★
+            </span>
+          </div>
+          <p className="mt-1 line-clamp-3 text-[12px] font-normal leading-snug text-ink/85">
+            {review.quote}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-            const abs = Math.abs(offset);
-            const scale = offset === 0 ? 1 : abs === 1 ? 0.88 : 0.76;
-            const translateX = offset * 175;
-            const zIndex = 30 - abs * 10;
-            const opacity = offset === 0 ? 1 : abs === 1 ? 0.92 : 0.78;
-            const backdrop = BACKDROPS[idx % BACKDROPS.length];
+export default function Testimonials({ reviews }: { reviews: Review[] }) {
+  // Ensure we fill up to 5–6 balanced floating bubbles using real reviews
+  const source =
+    reviews.length >= 6
+      ? reviews.slice(0, 6)
+      : [...reviews, ...reviews, ...reviews].slice(0, Math.min(6, Math.max(reviews.length, 5)));
 
-            return (
-              <button
-                key={`${review.title}-${idx}`}
-                type="button"
-                onClick={() => setActive(idx)}
-                aria-label={`Read review: ${review.title}`}
-                style={{
-                  transform: `translateX(${translateX}px) scale(${scale})`,
-                  zIndex,
-                  opacity,
-                }}
-                className={`absolute flex h-[280px] w-[260px] flex-col justify-center rounded-xl p-4 text-left shadow-[0_24px_50px_-20px_rgba(22,18,16,0.5)] transition-all duration-500 ease-out sm:h-[320px] sm:w-[300px] ${backdrop}`}
-              >
-                <div className="flex flex-col rounded-lg bg-cream-card p-5 text-ink shadow-md">
-                  <p className="text-[10px] font-medium text-clay">
-                    Devama The Divine
-                  </p>
-                  <blockquote className="mt-3 line-clamp-4 font-sans text-sm font-medium leading-snug text-ink sm:text-[15px]">
-                    “{review.quote}”
-                  </blockquote>
-                  <div className="mt-5 flex items-center gap-2">
-                    <span
-                      aria-label="5 out of 5 stars"
-                      className="text-[11px] tracking-[0.1em] text-ink"
-                    >
-                      ★★★★★
-                    </span>
-                    <span className="truncate text-[10px] font-medium text-clay">
-                      {review.title}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+  if (source.length === 0) return null;
+
+  return (
+    <section className="relative w-full overflow-hidden bg-maroon py-16 text-cream sm:py-24">
+      {/* Subtle warm radial gold spotlight behind the center Rudraksha */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_58%,rgba(217,157,62,0.28)_0%,rgba(90,30,25,0)_58%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-maroon-dark/40 via-transparent to-coal/55"
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        {/* Heading */}
+        <div className="text-center">
+          <p className="eyebrow text-gold/90">Devama The Divine</p>
+          <h2 className="mt-3 font-sans text-4xl font-semibold leading-[1.06] tracking-[-0.02em] text-cream sm:text-5xl lg:text-6xl">
+            meet your sacred
+            <span className="mt-1 block font-serif font-medium italic text-gold">
+              daily companion
+            </span>
+          </h2>
         </div>
 
-        {/* Subtle dots for mobile navigation */}
-        <div className="mt-6 flex items-center justify-center gap-2">
-          {base.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setActive(idx)}
-              aria-label={`Show review ${idx + 1}`}
-              className={`h-1.5 rounded-full transition-all ${
-                idx === active ? "w-6 bg-maroon" : "w-1.5 bg-ink/25 hover:bg-ink/50"
-              }`}
+        {/* Desktop: Floating Review Bubbles orbiting the Center Rudraksha */}
+        <div className="relative mx-auto mt-10 hidden min-h-[500px] max-w-[1140px] items-center justify-center lg:flex">
+          {/* Glowing sacred ring behind Rudraksha */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none h-[340px] w-[340px] rounded-full border border-gold/25 bg-gold/5 shadow-[0_0_90px_rgba(217,157,62,0.22)]"
+          />
+
+          {/* Center Rudraksha */}
+          <Link
+            href="/products/5-mukhi-rudraksha"
+            aria-label="Explore 5 Mukhi Rudraksha"
+            className="group absolute z-10 h-[310px] w-[310px] transition-transform duration-500 hover:scale-105"
+          >
+            <Image
+              src={RUDRAKSHA_IMG}
+              alt="Certified 5 Mukhi Rudraksha"
+              fill
+              sizes="310px"
+              className="object-contain drop-shadow-[0_28px_46px_rgba(22,18,16,0.65)]"
+            />
+          </Link>
+
+          {/* Orbiting review bubbles */}
+          {source.map((review, idx) => (
+            <ReviewBubble
+              key={`desk-${review.title}-${idx}`}
+              review={review}
+              idx={idx}
+              className={`absolute z-20 ${BUBBLE_POSITIONS[idx] ?? ""}`}
             />
           ))}
+        </div>
+
+        {/* Mobile / Tablet: Center Rudraksha + stacked review bubbles */}
+        <div className="mt-8 lg:hidden">
+          <Link
+            href="/products/5-mukhi-rudraksha"
+            aria-label="Explore 5 Mukhi Rudraksha"
+            className="relative mx-auto block aspect-square w-52 sm:w-64"
+          >
+            <Image
+              src={RUDRAKSHA_IMG}
+              alt="Certified 5 Mukhi Rudraksha"
+              fill
+              sizes="(max-width: 640px) 208px, 256px"
+              className="object-contain drop-shadow-[0_20px_34px_rgba(22,18,16,0.6)]"
+            />
+          </Link>
+
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {source.slice(0, 4).map((review, idx) => (
+              <ReviewBubble
+                key={`mob-${review.title}-${idx}`}
+                review={review}
+                idx={idx}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom CTA */}
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/reviews"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-gold/40 bg-cream-card/10 px-7 text-xs font-semibold tracking-wide text-cream backdrop-blur-sm transition-all hover:bg-gold hover:text-maroon-dark"
+          >
+            Read all reviews
+          </Link>
         </div>
       </div>
     </section>
