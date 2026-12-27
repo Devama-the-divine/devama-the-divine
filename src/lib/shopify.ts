@@ -60,14 +60,19 @@ export async function storefront<T>(
   variables?: Record<string, unknown>,
   options?: { noStore?: boolean }
 ): Promise<T> {
+  const token = (process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN ?? "").trim();
+  const domain = (process.env.SHOPIFY_STORE_DOMAIN ?? "").trim();
+  const authHeader: Record<string, string> = token.startsWith("shpat_")
+    ? { "Shopify-Storefront-Private-Token": token }
+    : { "X-Shopify-Storefront-Access-Token": token };
+
   const res = await fetch(
-    `https://${process.env.SHOPIFY_STORE_DOMAIN}/api/${API_VERSION}/graphql.json`,
+    `https://${domain}/api/${API_VERSION}/graphql.json`,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Shopify-Storefront-Access-Token":
-          process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN as string,
+        ...authHeader,
       },
       body: JSON.stringify({ query, variables }),
       ...(options?.noStore
