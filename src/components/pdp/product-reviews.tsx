@@ -10,7 +10,7 @@ type ReviewEntry = {
   text: string;
   city?: string;
   isUserAdded?: boolean;
-  source?: "shopify" | "local" | "sample";
+  source?: "mongodb" | "local" | "sample";
 };
 
 const SAMPLE_REVIEWS: ReviewEntry[] = [
@@ -152,7 +152,7 @@ export default function ProductReviews({
         source: "local",
       };
 
-      if (data.mode === "shopify") {
+      if (data.mode === "mongodb") {
         setRemoteReviews((prev) => [saved, ...prev]);
         setSubmittedMsg("Thank you — your review is saved.");
       } else {
@@ -215,7 +215,7 @@ export default function ProductReviews({
                   Review
                 </span>
                 <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[9px] font-semibold text-maroon">
-                  {review.source === "shopify"
+                  {review.source === "mongodb"
                     ? "Verified"
                     : review.isUserAdded
                     ? "New"
