@@ -26,7 +26,7 @@ export default function AuthModal({
   const [localError, setLocalError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, ssoEnabled } = useAuth();
 
   useEffect(() => {
     if (isOpen) {
@@ -116,6 +116,23 @@ export default function AuthModal({
                 : "Synced directly with your Devama store profile."}
             </p>
           </div>
+
+          {/* Single Sign-On via Shopify Customer Account API (email OTP + Checkout SSO) */}
+          {ssoEnabled && (
+            <div className="mb-5">
+              <a
+                href="/api/auth/login"
+                className="btn-sheen flex w-full items-center justify-center gap-2 rounded-xl bg-coal py-3 text-sm font-semibold text-cream shadow-sm transition-all hover:bg-maroon"
+              >
+                Continue with Shopify (Email OTP) →
+              </a>
+              <div className="relative my-4 flex items-center">
+                <div className="h-px flex-1 bg-line" />
+                <span className="px-3 text-[11px] text-clay/70">or use password</span>
+                <div className="h-px flex-1 bg-line" />
+              </div>
+            </div>
+          )}
 
           {/* Segmented Tabs */}
           <div className="mb-5 grid grid-cols-2 rounded-xl bg-sand p-1">

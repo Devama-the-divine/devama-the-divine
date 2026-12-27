@@ -21,6 +21,8 @@ type AuthMode = "loading" | "demo" | "shopify";
 
 type AuthContextValue = {
   mode: AuthMode;
+  /** True when Shopify Customer Account API SSO env vars are configured. */
+  ssoEnabled: boolean;
   /** True after the initial /api/auth session check has completed. */
   ready: boolean;
   user: AuthUser | null;
@@ -47,6 +49,7 @@ const STORAGE_KEY = "devama_user";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<AuthMode>("loading");
+  const [ssoEnabled, setSsoEnabled] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [orders, setOrders] = useState<ShopifyOrderSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await fetch("/api/auth", { cache: "no-store" });
       const data = await res.json();
+      setSsoEnabled(Boolean(data.ssoEnabled));
       if (data.mode === "shopify") {
         setMode("shopify");
         setUser(data.user ?? null);
@@ -155,6 +159,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     setError(null);
+    if (ssoEnabled) {
+      window.location.href = "/api/auth/logout";
+      return;
+    }
     if (mode === "shopify") {
       try {
         await fetch("/api/auth", {
@@ -169,11 +177,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {}
-  }, [mode]);
+  }, [mode, ssoEnabled]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       mode,
+      ssoEnabled,
       ready: mode !== "loading",
       user,
       orders,
@@ -185,7 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       logout,
       refresh,
     }),
-    [mode, user, orders, error, login, signIn, signUp, logout, refresh]
+    [mode, ssoEnabled, user, orders, error, login, signIn, signUp, logout, refresh]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
