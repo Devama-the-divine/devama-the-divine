@@ -1,113 +1,116 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import AddToCartButton from "./add-to-cart-button";
-import { IconHeart } from "./icons";
+import Link from "next/link";
 import { inr } from "@/lib/format";
-import { toWishlistItem, useWishlist } from "./wishlist-provider";
+import { useCart } from "./cart-provider";
 import type { Product } from "@/lib/types";
+
+function categoryGroup(category: string): string {
+  const c = category.toUpperCase();
+  if (c.includes("RUDRAKSHA")) return "Rudraksha";
+  if (c.includes("KARUNGALI") || c.includes("EBONY")) return "Karungali";
+  if (c.includes("POTL") || c.includes("POTALI")) return "Potali";
+  if (c.includes("BRACELET")) return "Bracelets";
+  return "Sacred Pieces";
+}
+
+function shortTitle(title: string): string {
+  return title.split("–")[0].split("-")[0].trim();
+}
 
 export default function ProductCard({
   product,
-  notePrefix = "Best price",
 }: {
   product: Product;
-  /** Small helper text shown under the CTA, e.g. "Best price" */
+  /** Kept optional for backwards compatibility with existing callers. */
   notePrefix?: string;
 }) {
-  const { has, toggle } = useWishlist();
-  const saved = has(product.handle);
+  const cart = useCart();
+  const [added, setAdded] = useState(false);
+
+  const inStock = product.availableForSale !== false;
+
+  const handleQuickAdd = () => {
+    if (!inStock) return;
+    cart.add(
+      {
+        handle: product.handle,
+        title: product.title,
+        price: product.price,
+        compareAt: product.compareAt,
+        image: product.image,
+        alt: product.alt,
+        category: product.category,
+        variantId: product.variantId,
+      },
+      1
+    );
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1400);
+  };
 
   return (
-    <article className="flex h-full flex-col">
-      <a
+    <article
+      className={`group flex h-full flex-col rounded-2xl border border-line/70 bg-cream-card p-2.5 shadow-[0_4px_16px_-10px_rgba(22,18,16,0.08)] transition-all hover:border-line hover:bg-white hover:shadow-[0_14px_30px_-14px_rgba(22,18,16,0.18)] sm:p-3 ${
+        !inStock ? "opacity-65" : ""
+      }`}
+    >
+      <Link
         href={`/products/${product.handle}`}
-        className="group relative block overflow-hidden rounded-xl bg-sand/60"
+        className="relative aspect-square w-full overflow-hidden rounded-xl bg-sand/65"
       >
-        <div className="relative aspect-square">
-          <Image
-            src={product.image}
-            alt={product.alt}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-          />
-          {product.compareAt && (
-            <span className="absolute left-3 top-3 rounded-full bg-terracotta px-2.5 py-0.5 text-[10px] font-medium text-cream">
-              {product.badge ?? "Sale"}
-            </span>
-          )}
-        </div>
-        <button
-          type="button"
-          aria-label={saved ? `Remove ${product.title} from wishlist` : `Wishlist ${product.title}`}
-          onClick={(e) => {
-            e.preventDefault();
-            toggle(toWishlistItem(product));
-          }}
-          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
-            saved
-              ? "bg-terracotta text-cream"
-              : "bg-cream-card/90 text-clay hover:text-terracotta"
-          }`}
-        >
-          <IconHeart className={`h-4 w-4 ${saved ? "fill-cream" : ""}`} />
-        </button>
-      </a>
+        <Image
+          src={product.image}
+          alt={product.alt}
+          fill
+          sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 22vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </Link>
 
-          {product.options && product.options.length > 0 && (
-            <div className="mt-2 flex items-center gap-1 px-0.5">
-              {product.options.slice(0, 3).map((opt) => (
-                <span
-                  key={opt}
-                  className="rounded-full border border-line bg-cream-card px-1.5 py-0.5 text-[9px] text-clay sm:text-[10px]"
-                >
-                  {opt}
-                </span>
-              ))}
-            </div>
-          )}
-
-      <div className="mt-3 flex flex-1 flex-col">
-        <p className="eyebrow text-terracotta">{product.category}</p>
-        <h3 className="mt-1.5 font-serif text-base font-semibold leading-snug text-ink sm:text-lg">
-          <a href={`/products/${product.handle}`} className="hover:underline">
-            {product.title}
-          </a>
-        </h3>
-        <p className="mt-1.5 flex items-baseline gap-2 text-sm">
-          <span className="font-medium text-ink">
-            {inr(product.price)}
-          </span>
-          {product.compareAt && (
-            <span className="text-xs text-clay line-through">
-              {inr(product.compareAt)}
-            </span>
-          )}
-        </p>
-        <a
+      <div className="flex flex-1 flex-col px-1 pt-3 pb-1">
+        <Link
           href={`/products/${product.handle}`}
-          className="mb-3 mt-1 inline-block text-xs font-medium text-clay underline-offset-2 hover:text-maroon hover:underline"
+          className="line-clamp-1 text-[13px] font-semibold text-ink hover:text-maroon"
         >
-          Read more
-        </a>
-        <div className="mt-auto">
-          <AddToCartButton
-            title={product.title}
-            item={{
-              handle: product.handle,
-              title: product.title,
-              price: product.price,
-              compareAt: product.compareAt,
-              image: product.image,
-              alt: product.alt,
-              category: product.category,
-              variantId: product.variantId,
-            }}
-          />
-          <p className="mt-1.5 hidden text-center text-[10px] tracking-wide text-clay/70 sm:block">
-            {notePrefix}
-          </p>
+          {shortTitle(product.title)}
+        </Link>
+        <p className="mt-0.5 line-clamp-1 text-[11px] text-clay">
+          {categoryGroup(product.category)}
+          {product.options?.[0] ? ` · ${product.options[0]}` : ""}
+        </p>
+
+        <div className="mt-auto flex items-center justify-between pt-3">
+          <div>
+            <span className="text-sm font-semibold text-ink">
+              {inr(product.price)}
+            </span>
+            <span
+              className={`ml-2 text-[10px] font-medium ${
+                inStock ? "text-clay" : "text-fog"
+              }`}
+            >
+              {inStock ? "In stock" : "Out of stock"}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            disabled={!inStock}
+            onClick={handleQuickAdd}
+            aria-label={`Add ${product.title} to cart`}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-medium transition-all ${
+              !inStock
+                ? "cursor-not-allowed border border-line text-fog"
+                : added
+                ? "scale-105 bg-maroon text-cream"
+                : "bg-coal text-cream hover:bg-maroon"
+            }`}
+          >
+            {added ? "✓" : "+"}
+          </button>
         </div>
       </div>
     </article>
