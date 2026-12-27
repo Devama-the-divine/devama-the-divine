@@ -4,6 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import type { ProductFull } from "@/lib/shopify";
 import { inr } from "@/lib/format";
+import {
+  getDescriptionSummary,
+  parseProductDescription,
+  stripEmojis,
+} from "@/lib/description";
 import { useCart } from "@/components/cart-provider";
 import { useWishlist, toWishlistItem } from "@/components/wishlist-provider";
 
@@ -49,6 +54,13 @@ export default function ProductHero({ product }: { product: ProductFull }) {
   };
 
   const current = images[activeImg] ?? images[0];
+  const parsedBlocks = parseProductDescription(
+    product.description,
+    product.descriptionHtml
+  );
+  const summary =
+    getDescriptionSummary(parsedBlocks, 200) ||
+    stripEmojis(product.description).slice(0, 200);
 
   return (
     <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-[1.08fr_1fr] lg:items-start lg:gap-14">
@@ -137,9 +149,11 @@ export default function ProductHero({ product }: { product: ProductFull }) {
         </h1>
 
         {/* Clean concise description */}
-        <p className="mt-4 max-w-lg text-sm font-normal leading-relaxed text-clay">
-          {product.description}
-        </p>
+        {summary && (
+          <p className="mt-4 max-w-lg text-sm font-normal leading-relaxed text-clay">
+            {summary}
+          </p>
+        )}
 
         {/* Price + Savings / Gift Badge */}
         <div className="mt-5 flex flex-wrap items-center gap-3">

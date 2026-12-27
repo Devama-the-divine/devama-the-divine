@@ -2,11 +2,16 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Reveal from "@/components/reveal";
 import ProductHero from "@/components/pdp/product-hero";
+import ProductDescription from "@/components/pdp/product-description";
 import DeliveryCheck from "@/components/pdp/delivery-check";
-import SpecTabs from "@/components/pdp/spec-tabs";
 import ProductCard from "@/components/product-card";
 import { InfoIcon } from "@/components/pdp/info-icon";
 import { getProduct, getProducts, type ProductFull } from "@/lib/shopify";
+import {
+  getDescriptionSummary,
+  parseProductDescription,
+  stripEmojis,
+} from "@/lib/description";
 import { inr } from "@/lib/format";
 
 export async function generateStaticParams() {
@@ -30,7 +35,14 @@ export async function generateMetadata({
   const product = await cachedProductMetadata(handle);
   if (!product) return { title: "Product — Devama The Divine" };
 
-  const description = `Shop ${product.title} · ${inr(product.price)}. ${product.description.slice(0, 140)}…`;
+  const cleanBlocks = parseProductDescription(
+    product.description,
+    product.descriptionHtml
+  );
+  const cleanSnippet =
+    getDescriptionSummary(cleanBlocks, 150) ||
+    stripEmojis(product.description).slice(0, 150);
+  const description = `Shop ${product.title} · ${inr(product.price)}. ${cleanSnippet}`;
   const url = `${SITE_URL}/products/${product.handle}`;
   return {
     title: `${product.title} — Devama The Divine`,
@@ -99,6 +111,10 @@ export default async function ProductPage({
 
   const all = await getProducts("edit");
   const related = all.filter((p) => p.handle !== product.handle).slice(0, 3);
+  const descriptionBlocks = parseProductDescription(
+    product.description,
+    product.descriptionHtml
+  );
 
   return (
     <>
@@ -123,6 +139,26 @@ export default async function ProductPage({
           <div className="mt-8 max-w-2xl lg:ml-auto">
             <DeliveryCheck />
           </div>
+
+          {/* Product Details — neatly formatted, emoji-free description */}
+          {descriptionBlocks.length > 0 && (
+            <Reveal className="mt-12">
+              <section
+                id="details"
+                className="rounded-3xl border border-line bg-cream-card p-6 sm:p-10"
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-deep">
+                  Product Information
+                </p>
+                <h2 className="mt-2 font-serif text-2xl font-semibold text-ink sm:text-3xl">
+                  About {stripEmojis(product.title)}
+                </h2>
+                <div className="mt-6 max-w-3xl border-t border-line pt-6">
+                  <ProductDescription blocks={descriptionBlocks} />
+                </div>
+              </section>
+            </Reveal>
+          )}
 
           {/* Honest feedback bar */}
           <Reveal className="mt-12">
@@ -173,7 +209,7 @@ export default async function ProductPage({
 
           {/* Related products */}
           <Reveal className="mt-16">
-            <section id="details">
+            <section id="related">
               <h2 className="font-serif text-3xl font-medium text-ink sm:text-4xl">
                 Continue your sacred journey
               </h2>

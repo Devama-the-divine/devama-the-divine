@@ -436,6 +436,7 @@ export type ProductFull = {
   handle: string;
   title: string;
   description: string;
+  descriptionHtml?: string;
   category: string;
   price: number;
   compareAt?: number;
@@ -497,6 +498,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
       handle
       title
       description
+      descriptionHtml
       productType
       priceRange { minVariantPrice { amount } }
       compareAtPriceRange { minVariantPrice { amount } }
@@ -523,6 +525,7 @@ export async function getProduct(handle: string): Promise<ProductFull | null> {
           handle: string;
           title: string;
           description: string;
+          descriptionHtml?: string;
           productType: string;
           priceRange: { minVariantPrice: { amount: string } };
           compareAtPriceRange: { minVariantPrice: { amount: string } | null };
@@ -545,6 +548,7 @@ export async function getProduct(handle: string): Promise<ProductFull | null> {
           handle: node.handle,
           title: node.title,
           description: node.description || sampleDescription(node.productType, node.title),
+          descriptionHtml: node.descriptionHtml || undefined,
           category: categoryLabel(node.productType),
           price,
           compareAt: compare && Number(compare) > price ? Number(compare) : undefined,
