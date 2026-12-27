@@ -162,20 +162,12 @@ export default function ContactForm() {
         <p className="mt-3 text-xs font-medium text-terracotta">{error}</p>
       )}
 
-      {/* Pill Submit + Matching Circle Arrow */}
-      <div className="mt-5 flex items-center gap-2">
+      <div className="mt-5">
         <button
           type="submit"
           className="btn-sheen rounded-full bg-coal px-7 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-maroon"
         >
           Send Message
-        </button>
-        <button
-          type="submit"
-          aria-label="Send message"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-coal text-sm text-cream transition-colors hover:bg-maroon"
-        >
-          ↗
         </button>
       </div>
     </form>
