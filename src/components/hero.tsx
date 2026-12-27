@@ -35,7 +35,7 @@ export default function Hero({ initialImage }: HeroProps) {
     {
       num: "01",
       badge: "New In",
-      badgeClass: "bg-gold text-maroon-dark",
+      badgeClass: "bg-white text-coal",
       title: "RUDRAKSHA",
       subtitle: "The icon of sacred devotion, lab-certified for daily practice.",
       image: initialImage,
@@ -56,7 +56,7 @@ export default function Hero({ initialImage }: HeroProps) {
     {
       num: "02",
       badge: "Certified",
-      badgeClass: "bg-cream text-coal",
+      badgeClass: "bg-white text-coal",
       title: "KARUNGALI",
       subtitle: "Natural South Indian ebony wood, shaped for balance and protection.",
       image:
@@ -78,7 +78,7 @@ export default function Hero({ initialImage }: HeroProps) {
     {
       num: "03",
       badge: "Consecrated",
-      badgeClass: "bg-maroon text-cream",
+      badgeClass: "bg-white text-coal",
       title: "POTALI",
       subtitle: "Energised ritual kits curated for harmony, grace, and abundance.",
       image:
