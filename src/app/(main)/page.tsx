@@ -26,7 +26,7 @@ export default async function Home() {
       <Hero initialImage={sectionImages.hero} />
       <TopTen products={products} />
       <FeaturedReleases products={products} />
-      <CraftFeature image={sectionImages.informed} />
+      <CraftFeature image="/craft-ganesha-yantra.jpg" />
       <BrowseCategories collections={collections} />
       <ClassicStyles products={products} lifestyleImage={sectionImages.everyday} />
       <InTheWild collections={collections} />

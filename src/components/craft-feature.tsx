@@ -47,19 +47,21 @@ const FEATURES = [
   },
 ];
 
-export default function CraftFeature({ image }: { image: string }) {
+export default function CraftFeature({ image }: { image?: string }) {
+  const src = image || "/craft-ganesha-yantra.jpg";
+
   return (
     <section className="w-full bg-sand text-ink py-12 sm:py-16 lg:py-20 border-b border-line">
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
-        {/* Left: Tall rounded editorial image */}
+        {/* Left: Tall rounded editorial artwork */}
         <Reveal>
-          <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-xl bg-coal shadow-[0_20px_50px_-24px_rgba(28,19,16,0.45)]">
+          <div className="relative aspect-[3/4] w-full max-h-[720px] overflow-hidden rounded-xl bg-[#2a1d1a] shadow-[0_20px_50px_-24px_rgba(28,19,16,0.45)]">
             <Image
-              src={image}
-              alt="Devama sacred craftsmanship and ritual preparation"
+              src={src}
+              alt="Sacred Ganesha Yantra artwork"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover transition-transform duration-700 hover:scale-[1.03]"
+              className="object-contain object-center transition-transform duration-700 hover:scale-[1.03]"
             />
           </div>
         </Reveal>
