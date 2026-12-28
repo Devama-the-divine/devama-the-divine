@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { inr } from "@/lib/format";
 import CategoryBadge from "./category-badge";
+import ProductLabel from "./product-label";
 
 const MARQUEE_ITEMS = [
   { label: "GOVT. CERTIFIED", style: "font-sans font-extrabold tracking-[0.14em]" },
@@ -139,24 +140,11 @@ export default function FeaturedReleases({ products }: { products: Product[] }) 
                 />
               </div>
 
-              {/* Bottom badge + meta */}
-              <div className="relative z-10 flex items-center gap-3 pt-2">
-                <CategoryBadge category={product.category} title={product.title} />
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-semibold uppercase tracking-tight text-ink">
-                    {shortTitle(product.title)}
-                  </p>
-                  <p className="truncate text-[11px] text-clay">
-                    By{" "}
-                    <span className="underline underline-offset-2">
-                      Devama
-                    </span>
-                  </p>
-                  <p className="text-[11px] font-medium text-ink/80">
-                    {inr(product.price)}
-                  </p>
-                </div>
-              </div>
+              <ProductLabel
+                title={product.title}
+                category={product.category}
+                price={product.price}
+              />
             </Link>
           );
         })}
