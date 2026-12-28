@@ -14,9 +14,58 @@ export type ProductReview = {
 const API_VERSION = "2025-07";
 
 export function isShopifyAdminConfigured(): boolean {
-  return Boolean(
-    process.env.SHOPIFY_STORE_DOMAIN && process.env.SHOPIFY_ADMIN_ACCESS_TOKEN
+  const hasDomain = Boolean(process.env.SHOPIFY_STORE_DOMAIN?.trim());
+  const hasStaticToken = Boolean(process.env.SHOPIFY_ADMIN_ACCESS_TOKEN?.trim());
+  const hasClientCreds = Boolean(
+    process.env.SHOPIFY_ADMIN_CLIENT_ID?.trim() &&
+      process.env.SHOPIFY_ADMIN_CLIENT_SECRET?.trim()
   );
+  return hasDomain && (hasStaticToken || hasClientCreds);
+}
+
+let cachedAdminToken: { token: string; expiresAt: number } | null = null;
+
+async function getAdminAccessToken(): Promise<string> {
+  const staticToken = (process.env.SHOPIFY_ADMIN_ACCESS_TOKEN ?? "").trim();
+  if (staticToken) return staticToken;
+
+  if (cachedAdminToken && Date.now() < cachedAdminToken.expiresAt) {
+    return cachedAdminToken.token;
+  }
+
+  const domain = (process.env.SHOPIFY_STORE_DOMAIN ?? "").trim();
+  const clientId = (process.env.SHOPIFY_ADMIN_CLIENT_ID ?? "").trim();
+  const clientSecret = (process.env.SHOPIFY_ADMIN_CLIENT_SECRET ?? "").trim();
+
+  const res = await fetch(`https://${domain}/admin/oauth/access_token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grant_type: "client_credentials",
+      client_id: clientId,
+      client_secret: clientSecret,
+    }),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error(`Shopify token exchange failed (${res.status})`);
+  }
+
+  const json = (await res.json()) as {
+    access_token?: string;
+    expires_in?: number;
+  };
+  if (!json.access_token) {
+    throw new Error("Shopify did not return an Admin API access token.");
+  }
+
+  const ttlMs = Math.max(60, (json.expires_in ?? 86400) - 300) * 1000;
+  cachedAdminToken = {
+    token: json.access_token,
+    expiresAt: Date.now() + ttlMs,
+  };
+  return json.access_token;
 }
 
 type MetaobjectNode = {
@@ -139,7 +188,17 @@ export async function createProductReview(input: {
   }
 
   const domain = (process.env.SHOPIFY_STORE_DOMAIN ?? "").trim();
-  const token = (process.env.SHOPIFY_ADMIN_ACCESS_TOKEN ?? "").trim();
+  let token = "";
+  try {
+    token = await getAdminAccessToken();
+  } catch (err) {
+    return {
+      ok: true,
+      mode: "local",
+      review: localReview,
+      error: err instanceof Error ? err.message : "Could not obtain Admin token",
+    };
+  }
 
   const slug = `${input.productHandle}-${Date.now()}`
     .toLowerCase()
