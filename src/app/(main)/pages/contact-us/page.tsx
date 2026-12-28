@@ -87,7 +87,12 @@ export default function ContactUsPage() {
             </span>
             <h2 className="mt-4 text-sm font-semibold text-ink">Write to Us</h2>
             <p className="mt-1.5 text-xs leading-relaxed text-clay">
-              support@devamathedivine.com
+              <a
+                href="mailto:devamathedivine@gmail.com"
+                className="font-medium text-ink hover:text-maroon hover:underline"
+              >
+                devamathedivine@gmail.com
+              </a>
               <br />
               Replies within 24 hours
             </p>

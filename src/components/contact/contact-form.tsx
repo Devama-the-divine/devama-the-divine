@@ -10,23 +10,58 @@ export default function ContactForm() {
   const [orderRef, setOrderRef] = useState("");
   const [replyMode, setReplyMode] = useState("Email");
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [sentMode, setSentMode] = useState<"email" | "db" | "mailto" | null>(null);
+  const [mailtoUrl, setMailtoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || message.trim().length < 5) {
       setError("Please fill in your name, email, and a short message.");
       return;
     }
+
+    setSubmitting(true);
     setError(null);
-    setSubmitted(true);
-    setName("");
-    setEmail("");
-    setPhone("");
-    setTopic("");
-    setOrderRef("");
-    setMessage("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          topic,
+          orderRef: orderRef.trim(),
+          replyMode,
+          message: message.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error ?? "Could not send message. Please try again.");
+        setSubmitting(false);
+        return;
+      }
+
+      setSentMode(data.mode ?? "email");
+      setMailtoUrl(typeof data.mailtoUrl === "string" ? data.mailtoUrl : null);
+      setSubmitted(true);
+      setName("");
+      setEmail("");
+      setPhone("");
+      setTopic("");
+      setOrderRef("");
+      setMessage("");
+    } catch {
+      setError("Network error — please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -39,16 +74,31 @@ export default function ContactForm() {
           Message received
         </h3>
         <p className="mt-2 max-w-sm text-sm text-clay">
-          Thank you for reaching out to Devama The Divine. Our support team
-          typically responds within 24 hours.
+          {sentMode === "email"
+            ? "Your message has been sent to devamathedivine@gmail.com. We typically reply within 24 hours."
+            : "Thank you for reaching out. You can also send it directly in your email app below."}
         </p>
-        <button
-          type="button"
-          onClick={() => setSubmitted(false)}
-          className="mt-6 rounded-full bg-coal px-6 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-maroon"
-        >
-          Send another message
-        </button>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          {mailtoUrl && sentMode !== "email" && (
+            <a
+              href={mailtoUrl}
+              className="rounded-full bg-maroon px-6 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-maroon-deep"
+            >
+              Open in Email app
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitted(false);
+              setSentMode(null);
+              setMailtoUrl(null);
+            }}
+            className="rounded-full bg-coal px-6 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-maroon"
+          >
+            Send another message
+          </button>
+        </div>
       </div>
     );
   }
@@ -165,9 +215,10 @@ export default function ContactForm() {
       <div className="mt-5">
         <button
           type="submit"
-          className="btn-sheen rounded-full bg-coal px-7 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-maroon"
+          disabled={submitting}
+          className="btn-sheen rounded-full bg-coal px-7 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-maroon disabled:opacity-60"
         >
-          Send Message
+          {submitting ? "Sending…" : "Send Message"}
         </button>
       </div>
     </form>
