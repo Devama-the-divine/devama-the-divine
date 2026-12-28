@@ -383,10 +383,25 @@ export default function SiteHeader() {
               </span>
             )}
 
+            {/* Mobile: Cart icon instead of wishlist */}
+            <Link
+              href="/cart"
+              aria-label={`Cart${cartCount > 0 ? ` (${cartCount})` : ""}`}
+              className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all md:hidden ${pillBase}`}
+            >
+              <IconBag className="h-4 w-4" />
+              {cartCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-maroon px-1 text-[9px] font-semibold text-cream">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Desktop: Wishlist icon */}
             <Link
               href={isLoggedIn ? "/wishlist" : "/cart"}
               aria-label={isLoggedIn ? "Wishlist" : "Cart"}
-              className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all sm:h-10 sm:w-10 ${pillBase}`}
+              className={`relative hidden h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all md:flex ${pillBase}`}
             >
               {isLoggedIn ? (
                 <>
