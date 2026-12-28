@@ -7,8 +7,58 @@ import { useAuth } from "@/components/auth-provider";
 import AuthModal from "@/components/auth-modal";
 
 export default function AccountPage() {
-  const { ready, isLoggedIn, user, orders, logout } = useAuth();
+  const { ready, isLoggedIn, ssoEnabled, user, orders, logout, refresh } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
+
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  const startEdit = () => {
+    setEditName(user?.name ?? "");
+    setEditPhone(user?.phone ?? "");
+    setSaveError(null);
+    setSaveSuccess(false);
+    setEditing(true);
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editName.trim()) {
+      setSaveError("Name cannot be empty.");
+      return;
+    }
+
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: editName.trim(),
+          phone: editPhone.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSaveError(data?.error ?? "Could not update profile.");
+        setSaving(false);
+        return;
+      }
+      await refresh();
+      setEditing(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch {
+      setSaveError("Network error — please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <main className="min-h-[65vh] bg-cream">
@@ -68,16 +118,103 @@ export default function AccountPage() {
                         Synced live with your Devama Shopify customer profile.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => void logout()}
-                      className="rounded-full border border-line bg-white px-5 py-2 text-xs font-semibold text-maroon-deep transition-colors hover:bg-maroon hover:text-cream"
-                    >
-                      Sign out
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => (editing ? setEditing(false) : startEdit())}
+                        className="rounded-full border border-ink/20 bg-white px-5 py-2 text-xs font-semibold text-ink transition-colors hover:border-maroon hover:text-maroon"
+                      >
+                        {editing ? "Cancel" : "Edit profile"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void logout()}
+                        className="rounded-full border border-line bg-white px-5 py-2 text-xs font-semibold text-maroon-deep transition-colors hover:bg-maroon hover:text-cream"
+                      >
+                        Sign out
+                      </button>
+                    </div>
                   </div>
 
-                  <dl className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  {saveSuccess && (
+                    <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+                      Profile updated in Shopify.
+                    </p>
+                  )}
+
+                  {editing ? (
+                    <form onSubmit={handleSaveProfile} className="mt-6 space-y-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-clay">
+                            Full name
+                          </label>
+                          <input
+                            type="text"
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            placeholder="Your full name"
+                            className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none focus:border-gold-deep"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-clay">
+                            Email address (verified)
+                          </label>
+                          <input
+                            type="email"
+                            value={user.email}
+                            disabled
+                            className="w-full cursor-not-allowed rounded-xl border border-line/60 bg-sand/50 px-4 py-2.5 text-sm text-clay"
+                          />
+                        </div>
+                        {!ssoEnabled && (
+                          <div>
+                            <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-clay">
+                              Phone number
+                            </label>
+                            <input
+                              type="tel"
+                              value={editPhone}
+                              onChange={(e) => setEditPhone(e.target.value)}
+                              placeholder="+91 98765 43210"
+                              className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none focus:border-gold-deep"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {ssoEnabled && (
+                        <p className="text-[11px] text-clay">
+                          Email and phone changes for Shopify SSO accounts are managed directly inside Shopify Account settings.
+                        </p>
+                      )}
+
+                      {saveError && (
+                        <p className="text-xs font-medium text-terracotta">
+                          {saveError}
+                        </p>
+                      )}
+
+                      <div className="flex items-center gap-2.5 pt-1">
+                        <button
+                          type="submit"
+                          disabled={saving}
+                          className="rounded-full bg-coal px-6 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-maroon disabled:opacity-60"
+                        >
+                          {saving ? "Saving…" : "Save changes"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditing(false)}
+                          className="rounded-full border border-line bg-white px-5 py-2.5 text-xs font-medium text-clay hover:text-ink"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <dl className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="rounded-xl border border-line/70 bg-white/70 p-4">
                       <dt className="text-[11px] uppercase tracking-wider text-clay">
                         Name
@@ -111,6 +248,7 @@ export default function AccountPage() {
                       </dd>
                     </div>
                   </dl>
+                  )}
                 </section>
 
                 {/* Quick cards */}
