@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import ShowcaseCard from "./showcase-card";
+import { inr } from "@/lib/format";
+import CategoryBadge from "./category-badge";
 
 const MARQUEE_ITEMS = [
   { label: "GOVT. CERTIFIED", style: "font-sans font-extrabold tracking-[0.14em]" },
@@ -13,6 +15,10 @@ const MARQUEE_ITEMS = [
   { label: "NATURAL EBONY", style: "font-sans font-bold tracking-[0.08em]" },
   { label: "INSURED DELIVERY", style: "font-sans font-extrabold tracking-[0.06em]" },
 ];
+
+function shortTitle(title: string): string {
+  return title.split("–")[0].split("-")[0].trim();
+}
 
 export default function FeaturedReleases({ products }: { products: Product[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -106,16 +112,54 @@ export default function FeaturedReleases({ products }: { products: Product[] }) 
       {/* ── Horizontal cards row with "New In" badges ── */}
       <div
         ref={scrollerRef}
-        className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory border-b border-line px-4 py-6 sm:px-6 lg:px-8"
+        className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory border-b border-line"
       >
-        {items.map((product) => (
-          <div
-            key={`rel-${product.id}`}
-            className="w-[78vw] shrink-0 snap-start sm:w-[45vw] lg:w-[23.5%]"
-          >
-            <ShowcaseCard product={product} badge="New In" />
-          </div>
-        ))}
+        {items.map((product) => {
+          return (
+            <Link
+              key={`rel-${product.id}`}
+              href={`/products/${product.handle}`}
+              className="group relative flex w-[78vw] shrink-0 snap-start flex-col justify-between overflow-hidden border-r border-line p-5 transition-colors hover:bg-cream-card/70 sm:w-[45vw] sm:p-6 lg:w-[25%]"
+            >
+              {/* Top-left New In pill */}
+              <div className="relative z-10">
+                <span className="inline-flex items-center rounded-full bg-maroon px-3 py-1 text-[10px] font-semibold tracking-wide text-cream">
+                  New In
+                </span>
+              </div>
+
+              {/* Product image */}
+              <div className="relative mx-auto my-8 aspect-[4/3] w-full max-w-[260px] transition-transform duration-500 group-hover:scale-[1.06]">
+                <Image
+                  src={product.image}
+                  alt={product.alt}
+                  fill
+                  sizes="(max-width: 640px) 78vw, (max-width: 1024px) 45vw, 25vw"
+                  className="object-contain drop-shadow-[0_18px_28px_rgba(42,28,21,0.2)]"
+                />
+              </div>
+
+              {/* Bottom badge + meta */}
+              <div className="relative z-10 flex items-center gap-3 pt-2">
+                <CategoryBadge category={product.category} title={product.title} />
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold uppercase tracking-tight text-ink">
+                    {shortTitle(product.title)}
+                  </p>
+                  <p className="truncate text-[11px] text-clay">
+                    By{" "}
+                    <span className="underline underline-offset-2">
+                      Devama
+                    </span>
+                  </p>
+                  <p className="text-[11px] font-medium text-ink/80">
+                    {inr(product.price)}
+                  </p>
+                </div>
+              </div>
+            </Link>
+          );
+        })}
       </div>
 
       {/* ── Centered See All button ── */}

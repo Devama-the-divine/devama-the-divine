@@ -4,7 +4,12 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import ShowcaseCard from "./showcase-card";
+import { inr } from "@/lib/format";
+import CategoryBadge from "./category-badge";
+
+function shortTitle(title: string): string {
+  return title.split("–")[0].split("-")[0].trim();
+}
 
 export default function ClassicStyles({
   products,
@@ -93,18 +98,52 @@ export default function ClassicStyles({
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
         </Link>
 
-        {/* Showcase product cards */}
-        {products.slice(0, 6).map((product, idx) => (
-          <div
-            key={`cls-${product.id}`}
-            className="w-[78vw] shrink-0 snap-start px-2 py-6 sm:w-[45vw] lg:w-[23.5%]"
-          >
-            <ShowcaseCard
-              product={product}
-              badge={idx === 2 ? "New In" : undefined}
-            />
-          </div>
-        ))}
+        {/* Architectural product cards */}
+        {products.slice(0, 6).map((product, idx) => {
+          return (
+            <Link
+              key={`cls-${product.id}`}
+              href={`/products/${product.handle}`}
+              className="group relative flex w-[78vw] shrink-0 snap-start flex-col justify-between overflow-hidden border-r border-line p-5 transition-colors hover:bg-cream-card/70 sm:w-[45vw] sm:p-6 lg:w-[25%]"
+            >
+              <div className="relative z-10 min-h-[26px]">
+                {idx === 2 && (
+                  <span className="inline-flex items-center rounded-full bg-maroon px-3 py-1 text-[10px] font-semibold tracking-wide text-cream">
+                    New In
+                  </span>
+                )}
+              </div>
+
+              <div className="relative mx-auto my-8 aspect-[4/3] w-full max-w-[260px] transition-transform duration-500 group-hover:scale-[1.06]">
+                <Image
+                  src={product.image}
+                  alt={product.alt}
+                  fill
+                  sizes="(max-width: 640px) 78vw, (max-width: 1024px) 45vw, 25vw"
+                  className="object-contain drop-shadow-[0_18px_28px_rgba(28,19,16,0.2)]"
+                />
+              </div>
+
+              <div className="relative z-10 flex items-center gap-3 pt-2">
+                <CategoryBadge category={product.category} title={product.title} />
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-ink">
+                    {shortTitle(product.title)}
+                  </p>
+                  <p className="truncate text-[11px] text-clay">
+                    By{" "}
+                    <span className="underline underline-offset-2">
+                      Devama
+                    </span>
+                  </p>
+                  <p className="text-[11px] font-medium text-ink/80">
+                    {inr(product.price)}
+                  </p>
+                </div>
+              </div>
+            </Link>
+          );
+        })}
       </div>
 
       {/* ── Centered See All button ── */}
