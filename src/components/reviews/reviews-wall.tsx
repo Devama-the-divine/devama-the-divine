@@ -9,7 +9,7 @@ type WallReview = {
   rating: number;
   text: string;
   productHandle?: string;
-  source?: "mongodb" | "local" | "sample";
+  source?: "shopify" | "local" | "sample";
 };
 
 const SAMPLE_WALL: WallReview[] = [
@@ -88,7 +88,7 @@ function ReviewCard({ review }: { review: WallReview }) {
             </span>
           ))}
         </div>
-        {review.source === "mongodb" && (
+        {review.source === "shopify" && (
           <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-maroon">
             Verified
           </span>
@@ -225,7 +225,7 @@ export default function ReviewsWall() {
         source: "local",
       };
 
-      if (data.mode === "mongodb") {
+      if (data.mode === "shopify") {
         setRemoteReviews((prev) => [saved, ...prev]);
         setSubmittedMsg("Thank you — your review is now live.");
       } else {

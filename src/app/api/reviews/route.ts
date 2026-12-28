@@ -1,63 +1,20 @@
 import { NextResponse } from "next/server";
-import { getDb, isMongoConfigured } from "@/lib/mongodb";
-
-type ReviewDoc = {
-  productHandle: string;
-  name: string;
-  city?: string;
-  rating: number;
-  text: string;
-  createdAt: Date;
-};
-
-const COLLECTION = "reviews";
+import {
+  createProductReview,
+  isShopifyAdminConfigured,
+  listProductReviews,
+} from "@/lib/shopify-reviews";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const handle = (searchParams.get("handle") ?? "").trim();
 
-  if (!isMongoConfigured()) {
-    return NextResponse.json({
-      mode: "local",
-      reviews: [],
-    });
-  }
-
-  try {
-    const db = await getDb();
-    const filter = handle ? { productHandle: handle } : {};
-    const docs = await db
-      .collection<ReviewDoc>(COLLECTION)
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .toArray();
-
-    const reviews = docs.map((d) => ({
-      id: d._id.toString(),
-      productHandle: d.productHandle,
-      name: d.name,
-      city: d.city || undefined,
-      rating: d.rating,
-      text: d.text,
-      createdAt: d.createdAt?.toISOString?.() ?? undefined,
-      source: "mongodb" as const,
-    }));
-
-    return NextResponse.json({
-      mode: "mongodb",
-      reviews,
-    });
-  } catch (err) {
-    return NextResponse.json(
-      {
-        mode: "local",
-        reviews: [],
-        error: err instanceof Error ? err.message : "Database error",
-      },
-      { status: 500 }
-    );
-  }
+  const { reviews, mode } = await listProductReviews(handle);
+  return NextResponse.json({
+    mode,
+    adminConfigured: isShopifyAdminConfigured(),
+    reviews,
+  });
 }
 
 export async function POST(req: Request) {
@@ -108,57 +65,13 @@ export async function POST(req: Request) {
     );
   }
 
-  if (!isMongoConfigured()) {
-    return NextResponse.json({
-      ok: true,
-      mode: "local",
-      review: {
-        id: `local-${Date.now()}`,
-        productHandle,
-        name,
-        city,
-        rating,
-        text,
-        isUserAdded: true,
-        source: "local",
-      },
-    });
-  }
+  const result = await createProductReview({
+    productHandle,
+    name,
+    city,
+    rating,
+    text,
+  });
 
-  try {
-    const db = await getDb();
-    const doc: ReviewDoc = {
-      productHandle,
-      name,
-      ...(city ? { city } : {}),
-      rating,
-      text,
-      createdAt: new Date(),
-    };
-
-    const result = await db.collection<ReviewDoc>(COLLECTION).insertOne(doc);
-
-    return NextResponse.json({
-      ok: true,
-      mode: "mongodb",
-      review: {
-        id: result.insertedId.toString(),
-        productHandle,
-        name,
-        city,
-        rating,
-        text,
-        createdAt: doc.createdAt.toISOString(),
-        isUserAdded: true,
-        source: "mongodb",
-      },
-    });
-  } catch (err) {
-    return NextResponse.json(
-      {
-        error: err instanceof Error ? err.message : "Could not save review.",
-      },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json(result);
 }
