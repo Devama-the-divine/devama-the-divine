@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { inr } from "@/lib/format";
+import CategoryBadge from "./category-badge";
 
 const MARQUEE_ITEMS = [
   { label: "GOVT. CERTIFIED", style: "font-sans font-extrabold tracking-[0.14em]" },
@@ -14,24 +15,6 @@ const MARQUEE_ITEMS = [
   { label: "NATURAL EBONY", style: "font-sans font-bold tracking-[0.08em]" },
   { label: "INSURED DELIVERY", style: "font-sans font-extrabold tracking-[0.06em]" },
 ];
-
-function badgeMeta(category: string): {
-  bg: string;
-  text: string;
-  glyph: string;
-} {
-  const c = category.toUpperCase();
-  if (c.startsWith("RUDRAKSHA")) {
-    return { bg: "bg-terracotta", text: "text-cream", glyph: "ॐ" };
-  }
-  if (c.startsWith("KARUNGALI")) {
-    return { bg: "bg-coal", text: "text-gold", glyph: "✦" };
-  }
-  if (c.startsWith("BRACELETS")) {
-    return { bg: "bg-white", text: "text-ink", glyph: "◎" };
-  }
-  return { bg: "bg-gold-deep", text: "text-maroon-dark", glyph: "◈" };
-}
 
 function shortTitle(title: string): string {
   return title.split("–")[0].split("-")[0].trim();
@@ -132,7 +115,6 @@ export default function FeaturedReleases({ products }: { products: Product[] }) 
         className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory border-b border-line"
       >
         {items.map((product) => {
-          const meta = badgeMeta(product.category);
           return (
             <Link
               key={`rel-${product.id}`}
@@ -159,11 +141,7 @@ export default function FeaturedReleases({ products }: { products: Product[] }) 
 
               {/* Bottom badge + meta */}
               <div className="relative z-10 flex items-center gap-3 pt-2">
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line/70 text-base font-semibold shadow-xs ${meta.bg} ${meta.text}`}
-                >
-                  {meta.glyph}
-                </div>
+                <CategoryBadge category={product.category} title={product.title} />
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-semibold uppercase tracking-tight text-ink">
                     {shortTitle(product.title)}

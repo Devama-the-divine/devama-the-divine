@@ -5,25 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { inr } from "@/lib/format";
-
-function badgeMeta(category: string): {
-  bg: string;
-  text: string;
-  glyph: string;
-  label: string;
-} {
-  const c = category.toUpperCase();
-  if (c.startsWith("RUDRAKSHA")) {
-    return { bg: "bg-maroon", text: "text-cream", glyph: "ॐ", label: "Rudraksha" };
-  }
-  if (c.startsWith("KARUNGALI")) {
-    return { bg: "bg-coal", text: "text-gold", glyph: "✦", label: "Karungali" };
-  }
-  if (c.startsWith("BRACELETS")) {
-    return { bg: "bg-white", text: "text-ink", glyph: "◎", label: "Bracelets" };
-  }
-  return { bg: "bg-gold-deep", text: "text-maroon-dark", glyph: "◈", label: "Devama" };
-}
+import CategoryBadge from "./category-badge";
 
 function shortTitle(title: string): string {
   return title.split("–")[0].split("-")[0].trim();
@@ -98,7 +80,6 @@ export default function TopTen({ products }: { products: Product[] }) {
       >
         {items.map((product, idx) => {
           const rank = idx + 1;
-          const meta = badgeMeta(product.category);
           return (
             <Link
               key={product.id}
@@ -135,11 +116,7 @@ export default function TopTen({ products }: { products: Product[] }) {
 
               {/* Bottom square badge + title/by/price */}
               <div className="relative z-10 flex items-center gap-3 pt-2">
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line/70 text-base font-semibold shadow-xs ${meta.bg} ${meta.text}`}
-                >
-                  {meta.glyph}
-                </div>
+                <CategoryBadge category={product.category} title={product.title} />
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-semibold text-ink">
                     {shortTitle(product.title)}
